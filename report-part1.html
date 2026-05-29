@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>50 Идей Telegram Agent — Часть 1 (1–25)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --blue: #2AABEE;
+    --dark-blue: #0B3D91;
+    --gold: #F4C430;
+    --dark: #0A0A0F;
+    --darker: #050508;
+    --card: #12121A;
+    --border: #1E1E2E;
+    --text: #E8E8F0;
+    --muted: #8888AA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--darker);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ───────────────────────────────────── */
+  .page-header {
+    padding: 60px 20px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .report-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(42,171,238,0.1);
+    border: 1px solid rgba(42,171,238,0.3);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 28px;
+    font-weight: 600;
+  }
+
+  .page-title {
+    font-size: clamp(32px, 5vw, 60px);
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    background: linear-gradient(135deg, #ffffff 0%, var(--blue) 50%, #ffffff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .page-desc {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  /* ─── NAV ──────────────────────────────────────── */
+  .nav-bar {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 60px;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .nav-btn.active {
+    background: var(--blue);
+    color: #000;
+    box-shadow: 0 0 30px rgba(42,171,238,0.4);
+  }
+
+  .nav-btn.inactive {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .nav-btn.inactive:hover {
+    border-color: rgba(42,171,238,0.4);
+    color: var(--blue);
+  }
+
+  .nav-btn.home {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .nav-btn.home:hover {
+    color: var(--text);
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  /* ─── IDEAS GRID ────────────────────────────────── */
+  .ideas-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .section-label {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .section-title {
+    font-size: clamp(26px, 3vw, 40px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 40px;
+  }
+
+  .ideas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .idea-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .idea-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .idea-card:hover {
+    border-color: rgba(42,171,238,0.35);
+    transform: translateY(-3px);
+    box-shadow: 0 16px 50px rgba(0,0,0,0.5), 0 0 30px rgba(42,171,238,0.08);
+  }
+
+  .idea-card:hover::before { opacity: 1; }
+
+  .idea-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--blue);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .idea-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+    line-height: 1.3;
+  }
+
+  /* ─── GROUPS ────────────────────────────────────── */
+  .group-block {
+    margin-bottom: 56px;
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .group-icon {
+    font-size: 28px;
+  }
+
+  .group-range {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--blue);
+    font-weight: 700;
+    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .group-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+  }
+
+  /* ─── FOOTER ────────────────────────────────────── */
+  .page-footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .page-footer a { color: var(--blue); text-decoration: none; }
+
+  .footer-nav {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 600px) {
+    .ideas-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ══════════════════════════════════════════════════════ -->
+<div class="page-header">
+  <div class="report-badge">⚡ Арсенал · 50 идей</div>
+  <h1 class="page-title">50 идей Telegram Agent</h1>
+  <p class="page-desc">
+    От простой автоматизации до полноценных бизнес-систем.
+    Каждая идея — с планом реализации, шаблоном кода и оценкой времени.
+  </p>
+
+  <div class="nav-bar">
+    <a href="index.html" class="nav-btn home">← На главную</a>
+    <a href="report-part1.html" class="nav-btn active">Идеи 1–25</a>
+    <a href="report-part2.html" class="nav-btn inactive">Идеи 26–50 →</a>
+  </div>
+</div>
+
+<!-- ═══ IDEAS 1–25 ════════════════════════════════════════════════════ -->
+<div class="ideas-section">
+
+  <!-- Группа 1–10: Личный ИИ-ассистент -->
+  <div class="group-block">
+    <div class="group-header">
+      <span class="group-icon">🤖</span>
+      <div>
+        <span class="group-range">ИДЕИ 01–10</span>
+        <div class="group-title">Личный ИИ-ассистент</div>
+      </div>
+    </div>
+    <div class="ideas-grid">
+      <div class="idea-card">
+        <span class="idea-num">01</span>
+        <div class="idea-name">Умный автоответчик</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">02</span>
+        <div class="idea-name">Личный дневник</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">03</span>
+        <div class="idea-name">Менеджер задач</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">04</span>
+        <div class="idea-name">Архив знаний</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">05</span>
+        <div class="idea-name">Фильтр уведомлений</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">06</span>
+        <div class="idea-name">Планировщик</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">07</span>
+        <div class="idea-name">Голосовой помощник</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">08</span>
+        <div class="idea-name">Агрегатор новостей</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">09</span>
+        <div class="idea-name">Контекстные напоминания</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">10</span>
+        <div class="idea-name">Цифровой секретарь</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Группа 11–20: Информация и аналитика -->
+  <div class="group-block">
+    <div class="group-header">
+      <span class="group-icon">📊</span>
+      <div>
+        <span class="group-range">ИДЕИ 11–20</span>
+        <div class="group-title">Информация и аналитика</div>
+      </div>
+    </div>
+    <div class="ideas-grid">
+      <div class="idea-card">
+        <span class="idea-num">11</span>
+        <div class="idea-name">Мониторинг конкурентов</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">12</span>
+        <div class="idea-name">Агрегатор цен</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">13</span>
+        <div class="idea-name">Детектор трендов</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">14</span>
+        <div class="idea-name">Скрапер участников</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">15</span>
+        <div class="idea-name">Аналитика канала</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">16</span>
+        <div class="idea-name">Мониторинг бренда</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">17</span>
+        <div class="idea-name">Разведка рынка</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">18</span>
+        <div class="idea-name">Трекер крипто</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">19</span>
+        <div class="idea-name">Анализ настроений</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">20</span>
+        <div class="idea-name">Дашборд метрик</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Группа 21–25: Бизнес и монетизация (первые 5) -->
+  <div class="group-block">
+    <div class="group-header">
+      <span class="group-icon">💰</span>
+      <div>
+        <span class="group-range">ИДЕИ 21–25</span>
+        <div class="group-title">Бизнес и монетизация</div>
+      </div>
+    </div>
+    <div class="ideas-grid">
+      <div class="idea-card">
+        <span class="idea-num">21</span>
+        <div class="idea-name">Лидогенерация</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">22</span>
+        <div class="idea-name">CRM в Telegram</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">23</span>
+        <div class="idea-name">Холодные продажи</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">24</span>
+        <div class="idea-name">Онбординг клиентов</div>
+      </div>
+      <div class="idea-card">
+        <span class="idea-num">25</span>
+        <div class="idea-name">Доставка курсов</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ FOOTER ═══════════════════════════════════════════════════════ -->
+<footer class="page-footer">
+  <p>TELEGRAM AGENT · Цифровой Суверенитет через MTProto API · 2026</p>
+  <div class="footer-nav">
+    <a href="index.html" class="nav-btn home">← Главная</a>
+    <a href="report-part2.html" class="nav-btn inactive">Идеи 26–50 →</a>
+  </div>
+</footer>
+
+</body>
+</html>

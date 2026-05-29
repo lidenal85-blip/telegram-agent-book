@@ -1,0 +1,3510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>50 Идей Telegram Agent — Полный Отчёт</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --blue: #2AABEE;
+    --gold: #F4C430;
+    --green: #28C840;
+    --red: #FF5F57;
+    --darker: #050508;
+    --dark: #0A0A0F;
+    --card: #12121A;
+    --card2: #0E0E18;
+    --border: #1E1E2E;
+    --text: #E8E8F0;
+    --muted: #8888AA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--darker);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* ─── HERO ─────────────────────────────────────── */
+  .report-hero {
+    padding: 80px 20px 60px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(42,171,238,0.12) 0%, transparent 65%),
+                radial-gradient(ellipse at 80% 80%, rgba(244,196,48,0.06) 0%, transparent 50%),
+                var(--darker);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .report-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(42,171,238,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,171,238,0.025) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+  }
+
+  .hero-inner { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(42,171,238,0.1);
+    border: 1px solid rgba(42,171,238,0.3);
+    border-radius: 100px;
+    padding: 8px 22px;
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 32px;
+    font-weight: 700;
+  }
+
+  .report-hero h1 {
+    font-size: clamp(38px, 6vw, 76px);
+    font-weight: 900;
+    letter-spacing: -2.5px;
+    line-height: 1.0;
+    background: linear-gradient(135deg, #fff 0%, var(--blue) 45%, #fff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+  }
+
+  .report-hero .sub {
+    font-size: 20px;
+    color: var(--muted);
+    max-width: 650px;
+    margin: 0 auto 40px;
+    font-weight: 400;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 36px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .meta-item {
+    text-align: center;
+  }
+
+  .meta-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--blue);
+    display: block;
+    line-height: 1;
+  }
+
+  .meta-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 6px;
+  }
+
+  .nav-pills {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nav-pill {
+    padding: 9px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .nav-pill:hover { border-color: rgba(42,171,238,0.4); color: var(--blue); }
+  .nav-pill.active { background: var(--blue); color: #000; border-color: var(--blue); }
+
+  /* ─── TOC ──────────────────────────────────────── */
+  .toc-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 20px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .section-title {
+    font-size: clamp(28px, 3.5vw, 44px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 40px;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .toc-group {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: block;
+  }
+
+  .toc-group:hover {
+    border-color: rgba(42,171,238,0.3);
+    transform: translateY(-2px);
+  }
+
+  .toc-group-icon { font-size: 24px; margin-bottom: 10px; display: block; }
+  .toc-group-range {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--blue);
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .toc-group-name { font-size: 14px; font-weight: 700; color: var(--text); }
+
+  /* ─── DIVIDER ───────────────────────────────────── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+  }
+
+  /* ─── CHAPTER HEADER ────────────────────────────── */
+  .chapter-header {
+    background: var(--card2);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 20px 50px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chapter-header::before {
+    content: attr(data-icon);
+    position: absolute;
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 120px;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  .chapter-header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .chapter-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--blue);
+    letter-spacing: 3px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .chapter-title {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .chapter-desc {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 680px;
+    line-height: 1.6;
+  }
+
+  /* ─── IDEAS ─────────────────────────────────────── */
+  .ideas-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  .idea-block {
+    margin-top: 60px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .idea-block:hover { border-color: rgba(42,171,238,0.2); }
+
+  .idea-header {
+    padding: 28px 32px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .idea-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--blue);
+    font-weight: 700;
+    background: rgba(42,171,238,0.1);
+    border: 1px solid rgba(42,171,238,0.2);
+    border-radius: 8px;
+    padding: 8px 12px;
+    min-width: 48px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .idea-title-wrap { flex: 1; }
+
+  .idea-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .idea-tagline {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .idea-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .tag {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-time { background: rgba(244,196,48,0.12); color: var(--gold); border: 1px solid rgba(244,196,48,0.2); }
+  .tag-difficulty { background: rgba(42,171,238,0.1); color: var(--blue); border: 1px solid rgba(42,171,238,0.2); }
+  .tag-revenue { background: rgba(40,200,64,0.1); color: var(--green); border: 1px solid rgba(40,200,64,0.2); }
+
+  .idea-body { padding: 32px; }
+
+  .idea-section {
+    margin-bottom: 28px;
+  }
+
+  .idea-section:last-child { margin-bottom: 0; }
+
+  .idea-section-title {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .idea-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .idea-text {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  .idea-text strong { color: var(--text); font-weight: 600; }
+
+  .steps-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .steps-list li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--blue);
+    font-weight: 700;
+    background: rgba(42,171,238,0.1);
+    border-radius: 6px;
+    padding: 3px 7px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ─── CODE BLOCK ────────────────────────────────── */
+  .code-block {
+    background: #080D13;
+    border: 1px solid #1A2030;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  .code-bar {
+    background: #0D1420;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #1A2030;
+  }
+
+  .code-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  .code-dot.r { background: #FF5F57; }
+  .code-dot.y { background: #FEBC2E; }
+  .code-dot.g { background: #28C840; }
+
+  .code-lang {
+    font-size: 11px;
+    color: #555;
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  .code-body {
+    padding: 20px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.85;
+    overflow-x: auto;
+  }
+
+  .kw { color: #FF7B72; }
+  .fn { color: #79C0FF; }
+  .str { color: #A5D6FF; }
+  .cm { color: #6B737E; font-style: italic; }
+  .dec { color: #D2A8FF; }
+  .num { color: #F8C471; }
+  .var { color: #FFA657; }
+  .op { color: #8B949E; }
+
+  /* ─── METRICS ───────────────────────────────────── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 4px;
+  }
+
+  .metric-card {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .metric-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--blue);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ─── SECTION DIVIDER ───────────────────────────── */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(42,171,238,0.3), transparent);
+    margin: 0;
+  }
+
+  /* ─── FOOTER ────────────────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer a { color: var(--blue); text-decoration: none; }
+
+  .footer-nav {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 26px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn:hover { border-color: rgba(42,171,238,0.4); color: var(--blue); }
+  .btn.primary { background: var(--blue); color: #000; border-color: var(--blue); }
+  .btn.primary:hover { box-shadow: 0 0 30px rgba(42,171,238,0.4); color: #000; }
+
+  @media (max-width: 768px) {
+    .idea-header { flex-direction: column; gap: 14px; }
+    .metrics-row { grid-template-columns: 1fr 1fr; }
+    .idea-body { padding: 20px; }
+    .idea-header { padding: 20px; }
+    .chapter-header::before { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    .metrics-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══════════════════════════════════════════════════════ -->
+<div class="report-hero">
+  <div class="hero-inner">
+    <div class="badge">⚡ Telegram Agent · Полный Арсенал</div>
+    <h1>50 Идей<br>что вы можете построить</h1>
+    <p class="sub">
+      Каждая идея — с описанием, планом реализации, шаблоном кода
+      на Python/Pyrogram и оценкой времени запуска
+    </p>
+
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-num">50</span>
+        <span class="meta-label">Идей</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-num">5</span>
+        <span class="meta-label">Категорий</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-num">50+</span>
+        <span class="meta-label">Шаблонов кода</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-num">∞</span>
+        <span class="meta-label">Потенциал</span>
+      </div>
+    </div>
+
+    <div class="nav-pills">
+      <a href="index.html" class="nav-pill">← Главная</a>
+      <a href="#section-a" class="nav-pill active">01–10 Ассистент</a>
+      <a href="#section-b" class="nav-pill">11–20 Аналитика</a>
+      <a href="#section-c" class="nav-pill">21–30 Бизнес</a>
+      <a href="#section-d" class="nav-pill">31–40 Агенты</a>
+      <a href="#section-e" class="nav-pill">41–50 Суперсилы</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOC ══════════════════════════════════════════════════════════ -->
+<div class="toc-section">
+  <span class="section-label">Навигация</span>
+  <h2 class="section-title">5 разделов, 50 идей</h2>
+  <div class="toc-grid">
+    <a href="#section-a" class="toc-group">
+      <span class="toc-group-icon">🤖</span>
+      <span class="toc-group-range">01 — 10</span>
+      <div class="toc-group-name">Личный ИИ-ассистент</div>
+    </a>
+    <a href="#section-b" class="toc-group">
+      <span class="toc-group-icon">📊</span>
+      <span class="toc-group-range">11 — 20</span>
+      <div class="toc-group-name">Информация и аналитика</div>
+    </a>
+    <a href="#section-c" class="toc-group">
+      <span class="toc-group-icon">💰</span>
+      <span class="toc-group-range">21 — 30</span>
+      <div class="toc-group-name">Бизнес и монетизация</div>
+    </a>
+    <a href="#section-d" class="toc-group">
+      <span class="toc-group-icon">⚙️</span>
+      <span class="toc-group-range">31 — 40</span>
+      <div class="toc-group-name">Агенты и роботы</div>
+    </a>
+    <a href="#section-e" class="toc-group">
+      <span class="toc-group-icon">⚡</span>
+      <span class="toc-group-range">41 — 50</span>
+      <div class="toc-group-name">Продвинутые суперсилы</div>
+    </a>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     РАЗДЕЛ A: ЛИЧНЫЙ ИИ-АССИСТЕНТ (01–10)
+══════════════════════════════════════════════════════════════════════ -->
+<div id="section-a" class="chapter-header" data-icon="🤖">
+  <div class="chapter-header-inner">
+    <span class="chapter-num">РАЗДЕЛ A · ИДЕИ 01–10</span>
+    <h2 class="chapter-title">Личный ИИ-ассистент</h2>
+    <p class="chapter-desc">
+      Telegram становится вашим персональным операционным центром.
+      Агенты этого раздела автоматизируют вашу личную продуктивность —
+      от ответов на сообщения до управления знаниями и расписанием.
+    </p>
+  </div>
+</div>
+
+<div class="ideas-container">
+
+  <!-- ИДЕЯ 01 -->
+  <div class="idea-block" id="idea-01">
+    <div class="idea-header">
+      <div class="idea-number">01</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Умный автоответчик с ИИ</div>
+        <div class="idea-tagline">Агент, который отвечает на ваши сообщения, пока вы заняты — с контекстом и личным стилем</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 2–4 часа</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Экономия времени</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Обычный автоответчик отправляет одно и то же сообщение всем. <strong>Умный автоответчик</strong>
+          анализирует входящее сообщение через ИИ (Gemini/Claude), понимает контекст и генерирует
+          релевантный ответ в вашем стиле. Он знает, когда вы заняты, какова срочность запроса
+          и как реагировать на разные типы сообщений — деловые, личные, спам.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          Ключевое преимущество MTProto: агент видит <strong>все входящие</strong> — не только сообщения
+          боту, но и личку от любого пользователя.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">План реализации</div>
+        <ul class="steps-list">
+          <li><span class="step-num">01</span> Настроить Pyrogram-клиент, подключить обработчик входящих личных сообщений</li>
+          <li><span class="step-num">02</span> Определить условия активации: статус "занят", время суток, ключевые слова</li>
+          <li><span class="step-num">03</span> Передавать текст сообщения в Gemini API с системным промптом о вашем стиле</li>
+          <li><span class="step-num">04</span> Сохранять историю переписки в SQLite для контекстных ответов</li>
+          <li><span class="step-num">05</span> Добавить логику исключений: близкие контакты, ключевые клиенты — без авто-ответа</li>
+          <li><span class="step-num">06</span> Настроить уведомление себе о важных входящих через отдельный чат</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Pyrogram + Gemini</span>
+          </div>
+          <div class="code-body">
+<span class="kw">from</span> pyrogram <span class="kw">import</span> Client, filters<br>
+<span class="kw">import</span> google.generativeai <span class="kw">as</span> genai<br>
+<span class="kw">import</span> sqlite3, time<br>
+<br>
+<span class="var">app</span> = Client(<span class="str">"my_account"</span>, api_id=<span class="var">API_ID</span>, api_hash=<span class="str">"API_HASH"</span>)<br>
+<span class="var">genai</span>.configure(api_key=<span class="str">"GEMINI_KEY"</span>)<br>
+<span class="var">model</span> = genai.GenerativeModel(<span class="str">"gemini-1.5-flash"</span>)<br>
+<br>
+<span class="var">BUSY_MODE</span> = <span class="kw">True</span><br>
+<span class="var">WHITELIST</span> = {<span class="num">123456789</span>, <span class="num">987654321</span>}  <span class="cm"># VIP — не трогать</span><br>
+<br>
+<span class="var">SYSTEM_PROMPT</span> = <span class="str">"""<br>
+Ты автоответчик Дениса. Отвечай вежливо, коротко, в деловом стиле.<br>
+Если вопрос срочный — так и скажи, что Денис перезвонит.<br>
+Не раскрывай, что ты ИИ, пока не спросят прямо.<br>
+"""</span><br>
+<br>
+<span class="dec">@app.on_message</span>(filters.private <span class="op">&amp;</span> filters.incoming <span class="op">&amp;</span> <span class="op">~</span>filters.me)<br>
+<span class="kw">async def</span> <span class="fn">smart_reply</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> <span class="var">BUSY_MODE</span>: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> message.from_user.id <span class="kw">in</span> <span class="var">WHITELIST</span>: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Задержка — выглядит как живой человек</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_chat_action</span>(message.chat.id, <span class="str">"typing"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="num">2</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">response</span> = model.<span class="fn">generate_content</span>(<span class="var">SYSTEM_PROMPT</span> + <span class="str">"\n\nСообщение: "</span> + message.text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(response.text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Уведомить себя о важных входящих</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>, <span class="str">f"[АвтоОтвет] {message.from_user.first_name}: {message.text[:100]}"</span>)<br>
+<br>
+app.<span class="fn">run</span>()
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card">
+            <span class="metric-value">2–4ч</span>
+            <span class="metric-label">До запуска</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value">~$2/мес</span>
+            <span class="metric-label">Стоимость API</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value">3–5ч</span>
+            <span class="metric-label">Экономия в неделю</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 02 -->
+  <div class="idea-block" id="idea-02">
+    <div class="idea-header">
+      <div class="idea-number">02</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Личный дневник через Telegram</div>
+        <div class="idea-tagline">Отправляй мысли в Telegram — агент структурирует, тегирует и сохраняет их в базу знаний</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 1–2 часа</span>
+          <span class="tag tag-difficulty">★☆☆ Просто</span>
+          <span class="tag tag-revenue">💚 Личная эффективность</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Telegram — всегда под рукой. <strong>Личный дневник-агент</strong> мониторит ваш "Избранное"
+          (Saved Messages) или специальный приватный канал. Каждое ваше сообщение он анализирует:
+          добавляет теги (#идея, #задача, #мысль), извлекает задачи, сохраняет в структурированную БД
+          и отправляет еженедельный дайджест с вашими ключевыми мыслями.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          <strong>Зачем это мощно:</strong> вы думаете голосом или текстом в телефоне — агент превращает
+          поток сознания в организованную систему знаний.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">План реализации</div>
+        <ul class="steps-list">
+          <li><span class="step-num">01</span> Подписаться на события в Saved Messages (chat_id = "me")</li>
+          <li><span class="step-num">02</span> Парсить текст и медиа — голосовые заметки транскрибировать через Whisper</li>
+          <li><span class="step-num">03</span> Через ИИ извлекать: тип записи, теги, приоритет, связанные записи</li>
+          <li><span class="step-num">04</span> Хранить в SQLite с полнотекстовым поиском (FTS5)</li>
+          <li><span class="step-num">05</span> Воскресный дайджест: топ-идеи недели, незакрытые задачи, паттерны</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Pyrogram</span>
+          </div>
+          <div class="code-body">
+<span class="dec">@app.on_message</span>(filters.me <span class="op">&amp;</span> filters.chat(<span class="str">"me"</span>))<br>
+<span class="kw">async def</span> <span class="fn">diary_agent</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">analysis</span> = model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Проанализируй заметку и верни JSON:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{{"type": "idea|task|feeling|note", "tags": [...], "priority": 1-3, "summary": "..."}}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Заметка: {message.text}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">data</span> = json.<span class="fn">loads</span>(analysis)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">db</span>.<span class="fn">save_note</span>(message.text, data[<span class="str">"type"</span>], data[<span class="str">"tags"</span>], data[<span class="str">"priority"</span>])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Подтверждение сохранения</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">react</span>(<span class="str">"👍"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> data[<span class="str">"type"</span>] == <span class="str">"task"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(<span class="str">f"✅ Задача добавлена: {data['summary']}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">1–2ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">~$0</span><span class="metric-label">Стоимость</span></div>
+          <div class="metric-card"><span class="metric-value">100%</span><span class="metric-label">Ваши данные у вас</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 03 -->
+  <div class="idea-block" id="idea-03">
+    <div class="idea-header">
+      <div class="idea-number">03</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Менеджер задач в мессенджере</div>
+        <div class="idea-tagline">GTD прямо в Telegram: добавляй задачи голосом, трекай статусы, получай напоминания</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Продуктивность</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Зачем переключаться между Telegram и Todoist, когда можно иметь <strong>полноценный
+          таск-менеджер прямо в чате</strong>? Агент понимает естественный язык: "напомни купить
+          молоко завтра в 18:00" → создаёт задачу с напоминанием. "что у меня на сегодня?" →
+          выдаёт список. "/done 3" → закрывает третью задачу.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Команды агента</div>
+        <ul class="steps-list">
+          <li><span class="step-num">/add</span> Добавить задачу — понимает естественный текст и дату</li>
+          <li><span class="step-num">/list</span> Показать задачи на сегодня / всю неделю</li>
+          <li><span class="step-num">/done</span> Закрыть задачу по номеру</li>
+          <li><span class="step-num">/remind</span> Установить напоминание на время</li>
+          <li><span class="step-num">/stats</span> Статистика: сколько закрыто за неделю</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · SQLite + APScheduler</span>
+          </div>
+          <div class="code-body">
+<span class="kw">from</span> apscheduler.schedulers.asyncio <span class="kw">import</span> AsyncIOScheduler<br>
+<span class="kw">import</span> sqlite3, json<br>
+<br>
+<span class="var">scheduler</span> = AsyncIOScheduler()<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.me <span class="op">&amp;</span> filters.regex(<span class="str">r"^/add\s+"</span>))<br>
+<span class="kw">async def</span> <span class="fn">add_task</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">text</span> = message.text[<span class="num">5</span>:].strip()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># ИИ парсит дату и приоритет из текста</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">parsed</span> = json.<span class="fn">loads</span>(model.<span class="fn">generate_content</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f'Извлеки из задачи дату и время в ISO формате и приоритет 1-3. JSON: {{"task":"...","due":"ISO","priority":1}}. Текст: {text}'</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;).text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">task_id</span> = db.<span class="fn">add_task</span>(parsed[<span class="str">"task"</span>], parsed[<span class="str">"due"</span>], parsed[<span class="str">"priority"</span>])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> parsed[<span class="str">"due"</span>]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;scheduler.<span class="fn">add_job</span>(send_reminder, <span class="str">"date"</span>, run_date=parsed[<span class="str">"due"</span>],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;args=[client, task_id, parsed[<span class="str">"task"</span>]])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(<span class="str">f"✅ #{task_id} Задача добавлена: {parsed['task']}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">SQLite</span><span class="metric-label">Хранилище</span></div>
+          <div class="metric-card"><span class="metric-value">0 руб</span><span class="metric-label">Стоимость</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 04 -->
+  <div class="idea-block" id="idea-04">
+    <div class="idea-header">
+      <div class="idea-number">04</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Архив знаний из Telegram</div>
+        <div class="idea-tagline">Автоматически собирает, классифицирует и делает поиск по всему что вы пересылаете себе</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–6 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 База знаний</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Вы пересылаете в "Избранное" сотни полезных ссылок, статей, фрагментов переписки.
+          Через месяц это превращается в мусорку. <strong>Агент-архивариус</strong> обрабатывает
+          каждое пересланное сообщение: скачивает контент по URL, генерирует краткое резюме через ИИ,
+          присваивает теги и категории, сохраняет в векторную БД (ChromaDB) для семантического поиска.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          Команда <strong>/search нейросети маркетинг</strong> → мгновенно находит все релевантные записи,
+          даже если вы не помните точные слова.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · ChromaDB + Embeddings</span>
+          </div>
+          <div class="code-body">
+<span class="kw">import</span> chromadb<br>
+<span class="kw">from</span> sentence_transformers <span class="kw">import</span> SentenceTransformer<br>
+<br>
+<span class="var">chroma</span> = chromadb.PersistentClient(path=<span class="str">"./knowledge"</span>)<br>
+<span class="var">collection</span> = chroma.<span class="fn">get_or_create_collection</span>(<span class="str">"notes"</span>)<br>
+<span class="var">embedder</span> = SentenceTransformer(<span class="str">"paraphrase-multilingual-MiniLM-L12-v2"</span>)<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.me <span class="op">&amp;</span> filters.forwarded)<br>
+<span class="kw">async def</span> <span class="fn">archive_note</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">text</span> = message.text <span class="kw">or</span> message.caption <span class="kw">or</span> <span class="str">""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">summary</span> = model.<span class="fn">generate_content</span>(<span class="str">f"Кратко (2-3 предложения) опиши суть: {text[:2000]}"</span>).text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">embedding</span> = embedder.<span class="fn">encode</span>(text).<span class="fn">tolist</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;collection.<span class="fn">add</span>(documents=[text], embeddings=[embedding],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;metadatas=[{<span class="str">"summary"</span>: summary, <span class="str">"date"</span>: str(message.date)}],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ids=[str(message.id)])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">react</span>(<span class="str">"🗂"</span>)<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.me <span class="op">&amp;</span> filters.regex(<span class="str">r"^/search\s+"</span>))<br>
+<span class="kw">async def</span> <span class="fn">search_notes</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">query</span> = message.text[<span class="num">8</span>:]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">q_emb</span> = embedder.<span class="fn">encode</span>(query).<span class="fn">tolist</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">results</span> = collection.<span class="fn">query</span>(query_embeddings=[q_emb], n_results=<span class="num">5</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">reply</span> = <span class="str">"\n\n"</span>.<span class="fn">join</span>([m[<span class="str">"summary"</span>] <span class="kw">for</span> m <span class="kw">in</span> results[<span class="str">"metadatas"</span>][<span class="num">0</span>]])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(<span class="str">f"🔍 Найдено {len(results['ids'][0])} записей:\n\n{reply}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–6ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">Local</span><span class="metric-label">Хранение данных</span></div>
+          <div class="metric-card"><span class="metric-value">&lt;1сек</span><span class="metric-label">Время поиска</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 05 -->
+  <div class="idea-block" id="idea-05">
+    <div class="idea-header">
+      <div class="idea-number">05</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Фильтр уведомлений</div>
+        <div class="idea-tagline">Агент читает все чаты и показывает только то, что реально требует вашего внимания</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 2–3 часа</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Фокус</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          У вас 200+ чатов. Уведомления — постоянный шум. <strong>Фильтр уведомлений</strong>
+          мониторит все чаты, оценивает срочность каждого сообщения через ИИ по шкале 1–10
+          и переправляет только важные (оценка ≥ 7) в специальный приватный канал "ВАМ ВАЖНО".
+          Остальное — читаете когда удобно.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          Критерии важности настраиваете вы: упоминание денег, дедлайнов, вашего имени, ключевых проектов.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Pyrogram</span>
+          </div>
+          <div class="code-body">
+<span class="var">IMPORTANT_CHANNEL</span> = <span class="str">"@my_important_notifications"</span><br>
+<br>
+<span class="dec">@app.on_message</span>(filters.incoming <span class="op">&amp;</span> <span class="op">~</span>filters.private)<br>
+<span class="kw">async def</span> <span class="fn">filter_notifications</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">score_raw</span> = model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Оцени важность сообщения для Дениса от 1 до 10.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Важно: деньги, дедлайны, срочные вопросы, упоминание имени.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Ответь ТОЛЬКО числом.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Сообщение: {message.text[:500]}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text.strip()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">try</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">score</span> = int(score_raw)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">except</span>: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> score >= <span class="num">7</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">chat_name</span> = <span class="kw">await</span> client.<span class="fn">get_chat</span>(message.chat.id)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="var">IMPORTANT_CHANNEL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"🔴 Важность {score}/10\n📍 {chat_name.title}\n\n{message.text[:300]}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">2–3ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">90%</span><span class="metric-label">Снижение шума</span></div>
+          <div class="metric-card"><span class="metric-value">+2ч</span><span class="metric-label">Фокуса в день</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 06 -->
+  <div class="idea-block" id="idea-06">
+    <div class="idea-header">
+      <div class="idea-number">06</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Планировщик сообщений</div>
+        <div class="idea-tagline">Пишешь сейчас — агент отправит в нужное время, в нужный чат, автоматически</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 1–2 часа</span>
+          <span class="tag tag-difficulty">★☆☆ Просто</span>
+          <span class="tag tag-revenue">💚 Автоматизация</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Telegram позволяет планировать сообщения только в "Избранное" и каналы через официальный
+          интерфейс. <strong>Агент-планировщик</strong> снимает это ограничение: вы можете запланировать
+          отправку в любой чат, любой группе, любому человеку. Синтаксис: "!/send @username 2026-05-30 09:00 Привет, как дела?"
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · APScheduler</span>
+          </div>
+          <div class="code-body">
+<span class="kw">import</span> re<br>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.me <span class="op">&amp;</span> filters.regex(<span class="str">r"^!/send"</span>))<br>
+<span class="kw">async def</span> <span class="fn">schedule_message</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Формат: !/send @target YYYY-MM-DD HH:MM текст</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">m</span> = re.<span class="fn">match</span>(<span class="str">r"!/send (\S+) (\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}) (.+)"</span>, message.text, re.DOTALL)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> m: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">target</span>, date_str, time_str, text = m.<span class="fn">groups</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">send_at</span> = datetime.<span class="fn">strptime</span>(<span class="str">f"{date_str} {time_str}"</span>, <span class="str">"%Y-%m-%d %H:%M"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">do_send</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(target, text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>, <span class="str">f"✅ Отправлено в {target}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;scheduler.<span class="fn">add_job</span>(do_send, <span class="str">"date"</span>, run_date=send_at)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(<span class="str">f"⏰ Запланировано: {target} в {send_at.strftime('%d.%m %H:%M')}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">1–2ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">∞</span><span class="metric-label">Чатов поддерживает</span></div>
+          <div class="metric-card"><span class="metric-value">1 мин</span><span class="metric-label">Точность</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 07 -->
+  <div class="idea-block" id="idea-07">
+    <div class="idea-header">
+      <div class="idea-number">07</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Голосовой помощник через Telegram</div>
+        <div class="idea-tagline">Отправляешь войс — получаешь текстовый ответ, задачу или справку, всё руками-свободно</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Мобильность</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Вы едете в машине и диктуете задачу. Вы на прогулке и хотите записать идею. <strong>Голосовой
+          агент</strong> принимает аудиосообщения, транскрибирует через Whisper (OpenAI), определяет
+          намерение (записать задачу / найти информацию / ответить на вопрос) и выполняет действие.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          Весь телефон превращается в голосовой интерфейс к вашей системе агентов.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Whisper + Pyrogram</span>
+          </div>
+          <div class="code-body">
+<span class="kw">import</span> openai, tempfile<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.me <span class="op">&amp;</span> filters.voice)<br>
+<span class="kw">async def</span> <span class="fn">voice_assistant</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Скачать аудио</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">path</span> = <span class="kw">await</span> message.<span class="fn">download</span>(tempfile.<span class="fn">mktemp</span>(suffix=<span class="str">".ogg"</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Транскрибировать через Whisper</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> open(path, <span class="str">"rb"</span>) <span class="kw">as</span> f:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">transcript</span> = openai.audio.transcriptions.<span class="fn">create</span>(model=<span class="str">"whisper-1"</span>, file=f).text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Определить намерение и выполнить</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">intent</span> = model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Определи намерение: task|question|note|reminder<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Верни JSON: {{"intent": "...", "text": "..."}}. Фраза: {transcript}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">data</span> = json.<span class="fn">loads</span>(intent)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(<span class="str">f"🎙 Транскрипция: {transcript}\n\n✅ Действие: {data['intent']}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">Whisper</span><span class="metric-label">Точность 95%+</span></div>
+          <div class="metric-card"><span class="metric-value">~$0.006</span><span class="metric-label">За минуту аудио</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 08 -->
+  <div class="idea-block" id="idea-08">
+    <div class="idea-header">
+      <div class="idea-number">08</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Персональный агрегатор новостей</div>
+        <div class="idea-tagline">Мониторит сотни каналов, фильтрует шум и доставляет только релевантный дайджест</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 2–4 часа</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Информпревосходство</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Вы подписаны на 50 каналов. Реально полезного — 5% контента. <strong>Агрегатор</strong>
+          мониторит все ваши каналы, оценивает каждый пост по вашим интересам (настраиваемые веса),
+          и каждые 2 часа присылает в специальный чат дайджест из топ-5 постов с кратким резюме.
+          Остальные каналы можно заглушить — агент за вас прочитает.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Pyrogram</span>
+          </div>
+          <div class="code-body">
+<span class="var">INTERESTS</span> = [<span class="str">"ИИ"</span>, <span class="str">"Telegram"</span>, <span class="str">"криптовалюты"</span>, <span class="str">"фриланс"</span>, <span class="str">"Python"</span>]<br>
+<span class="var">digest_buffer</span> = []<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.channel <span class="op">&amp;</span> filters.incoming)<br>
+<span class="kw">async def</span> <span class="fn">collect_news</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text <span class="kw">or</span> len(message.text) < <span class="num">50</span>: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">score</span> = int(model.<span class="fn">generate_content</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Релевантность 0-10 для интересов {INTERESTS}. Только число. Текст: {message.text[:500]}"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;).text.strip())<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> score >= <span class="num">6</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;digest_buffer.<span class="fn">append</span>({<span class="str">"score"</span>: score, <span class="str">"text"</span>: message.text, <span class="str">"chat"</span>: message.chat.title})<br>
+<br>
+<span class="kw">async def</span> <span class="fn">send_digest</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> digest_buffer: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">top5</span> = sorted(digest_buffer, key=<span class="kw">lambda</span> x: x[<span class="str">"score"</span>], reverse=<span class="kw">True</span>)[:<span class="num">5</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">text</span> = <span class="str">f"📰 Дайджест ({len(digest_buffer)} постов проверено)\n\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> i, item <span class="kw">in</span> enumerate(top5, <span class="num">1</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;text += <span class="str">f"{i}. [{item['chat']}] {item['text'][:200]}...\n\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> app.<span class="fn">send_message</span>(<span class="str">"me"</span>, text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;digest_buffer.<span class="fn">clear</span>()
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">2–4ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">500+</span><span class="metric-label">Каналов мониторит</span></div>
+          <div class="metric-card"><span class="metric-value">2ч</span><span class="metric-label">Интервал дайджеста</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 09 -->
+  <div class="idea-block" id="idea-09">
+    <div class="idea-header">
+      <div class="idea-number">09</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Контекстные напоминания</div>
+        <div class="idea-tagline">Напоминания, которые знают когда ты свободен — не просто по времени, а по контексту</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–4 часа</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Надёжность</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Обычные напоминания срабатывают в 10:00 — но вы в этот момент на созвоне. <strong>Контекстный
+          напоминальщик</strong> анализирует ваш паттерн активности в Telegram (когда вы обычно онлайн),
+          откладывает напоминание до следующего подходящего момента и добавляет релевантный контекст:
+          "Позвони Антону — он писал вам 3 дня назад по этому поводу".
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Activity Tracking</span>
+          </div>
+          <div class="code-body">
+<span class="var">activity_log</span> = []  <span class="cm"># [timestamp, ...]</span><br>
+<br>
+<span class="dec">@app.on_message</span>(filters.me <span class="op">&amp;</span> filters.outgoing)<br>
+<span class="kw">async def</span> <span class="fn">track_activity</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;activity_log.<span class="fn">append</span>(message.date)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> len(activity_log) > <span class="num">1000</span>: activity_log.<span class="fn">pop</span>(<span class="num">0</span>)<br>
+<br>
+<span class="kw">def</span> <span class="fn">is_user_active</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">now</span> = time.<span class="fn">time</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Активен если писал в последние 10 минут</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> any(now - t.timestamp() < <span class="num">600</span> <span class="kw">for</span> t <span class="kw">in</span> activity_log[-<span class="num">5</span>:])<br>
+<br>
+<span class="kw">async def</span> <span class="fn">smart_remind</span>(client, task_text, context=<span class="str">""</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Ждать пока пользователь не будет активен</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">while not</span> <span class="fn">is_user_active</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="num">300</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"⏰ НАПОМИНАНИЕ\n{task_text}\n\n💡 Контекст: {context}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–4ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">95%</span><span class="metric-label">Увиденных вовремя</span></div>
+          <div class="metric-card"><span class="metric-value">0</span><span class="metric-label">Пропущенных задач</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 10 -->
+  <div class="idea-block" id="idea-10">
+    <div class="idea-header">
+      <div class="idea-number">10</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Цифровой секретарь</div>
+        <div class="idea-tagline">Полноценный личный ассистент: управляет перепиской, расписанием и контактами через Telegram</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 8–12 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Замена секретаря $1000/мес</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Это интеграция всех предыдущих идей раздела в единую систему. <strong>Цифровой секретарь</strong>
+          ведёт ваш Telegram как живой ассистент: отвечает на сообщения, ведёт переговоры по шаблонам
+          (назначение встреч, уточнение деталей), уведомляет вас о важном, напоминает о задачах,
+          ведёт CRM-базу по каждому контакту.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          Вы даёте инструкции: "если кто-то спрашивает про цены — отправь прайс и запроси контакты".
+          Агент выполняет это автономно.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Ключевые компоненты</div>
+        <ul class="steps-list">
+          <li><span class="step-num">📥</span> Входящий фильтр — классификация всех сообщений по типу</li>
+          <li><span class="step-num">🧠</span> Матрица ответов — правила + ИИ-генерация для нестандартных случаев</li>
+          <li><span class="step-num">📅</span> Планировщик — очередь отложенных задач по времени</li>
+          <li><span class="step-num">👥</span> База контактов — кто такой, история общения, важность</li>
+          <li><span class="step-num">📊</span> Дэшборд — ежедневный отчёт о работе секретаря</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">8–12ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">~$5/мес</span><span class="metric-label">Стоимость API</span></div>
+          <div class="metric-card"><span class="metric-value">$1000+</span><span class="metric-label">Экономия на секретаре</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /ideas-container -->
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     РАЗДЕЛ B: ИНФОРМАЦИЯ И АНАЛИТИКА (11–20)
+══════════════════════════════════════════════════════════════════════ -->
+<div id="section-b" class="chapter-header" data-icon="📊">
+  <div class="chapter-header-inner">
+    <span class="chapter-num">РАЗДЕЛ B · ИДЕИ 11–20</span>
+    <h2 class="chapter-title">Информация и аналитика</h2>
+    <p class="chapter-desc">
+      Telegram — крупнейший в мире публичный источник живых данных о рынках,
+      трендах и мнениях. Агенты этого раздела превращают хаос из сотен каналов
+      в чистую разведывательную информацию.
+    </p>
+  </div>
+</div>
+
+<div class="ideas-container">
+
+  <!-- ИДЕЯ 11 -->
+  <div class="idea-block" id="idea-11">
+    <div class="idea-header">
+      <div class="idea-number">11</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Мониторинг конкурентов в реальном времени</div>
+        <div class="idea-tagline">Агент следит за каналами и группами конкурентов — новые цены, акции, анонсы мгновенно у вас</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 2–3 часа</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💰 Конкурентное преимущество</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Конкурент запустил акцию — вы узнаёте через 2 часа. Агент — мгновенно. <strong>Монитор конкурентов</strong>
+          отслеживает список каналов/групп конкурентов, анализирует каждый новый пост на предмет
+          релевантной информации (новые продукты, цены, акции, жалобы клиентов) и сразу уведомляет вас
+          с кратким резюме и оценкой угрозы/возможности.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Pyrogram</span>
+          </div>
+          <div class="code-body">
+<span class="var">COMPETITORS</span> = [<span class="str">"@competitor1"</span>, <span class="str">"@competitor2"</span>, <span class="str">"@competitor3"</span>]<br>
+<span class="var">ALERT_CHAT</span> = <span class="str">"me"</span><br>
+<br>
+<span class="dec">@app.on_message</span>(filters.chat(<span class="var">COMPETITORS</span>) <span class="op">&amp;</span> filters.incoming)<br>
+<span class="kw">async def</span> <span class="fn">monitor_competitor</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">analysis</span> = model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Проанализируй пост конкурента. Верни JSON:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{{"type": "price|product|promo|complaint|other",<br>
+&nbsp;&nbsp;&nbsp;&nbsp; "threat_level": 1-10,<br>
+&nbsp;&nbsp;&nbsp;&nbsp; "summary": "...",<br>
+&nbsp;&nbsp;&nbsp;&nbsp; "action": "что нам делать"}}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Пост: {message.text[:1000]}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">data</span> = json.<span class="fn">loads</span>(analysis)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> data[<span class="str">"threat_level"</span>] >= <span class="num">5</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">emoji</span> = <span class="str">"🔴"</span> <span class="kw">if</span> data[<span class="str">"threat_level"</span>] >= <span class="num">8</span> <span class="kw">else</span> <span class="str">"🟡"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="var">ALERT_CHAT</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"{emoji} Конкурент: {message.chat.title}\n\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"📌 {data['summary']}\n💡 Действие: {data['action']}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">2–3ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">&lt;30сек</span><span class="metric-label">Реакция на пост</span></div>
+          <div class="metric-card"><span class="metric-value">∞</span><span class="metric-label">Конкурентов</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 12 -->
+  <div class="idea-block" id="idea-12">
+    <div class="idea-header">
+      <div class="idea-number">12</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агрегатор цен из торговых каналов</div>
+        <div class="idea-tagline">Автоматически собирает цены на товары/услуги из Telegram и строит ценовую карту рынка</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–6 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Торговые возможности</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          В Telegram тысячи торговых каналов, барахолок, прайсов. <strong>Агрегатор цен</strong>
+          мониторит список таких каналов, извлекает из постов: наименование товара, цену, продавца,
+          контакт. Строит актуальную таблицу цен в реальном времени. Алертит когда цена опускается
+          ниже заданного порога.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          Применение: арбитраж, закупки, мониторинг рынка криптовалют, недвижимость, авто.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Pyrogram + SQLite</span>
+          </div>
+          <div class="code-body">
+<span class="kw">CREATE TABLE</span> prices (<br>
+&nbsp;&nbsp;&nbsp;&nbsp;id <span class="kw">INTEGER PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;item <span class="kw">TEXT</span>, price <span class="kw">REAL</span>, currency <span class="kw">TEXT</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;seller <span class="kw">TEXT</span>, channel <span class="kw">TEXT</span>, timestamp <span class="kw">DATETIME</span><br>
+);<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.chat(<span class="var">TRADING_CHANNELS</span>))<br>
+<span class="kw">async def</span> <span class="fn">parse_price</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">result</span> = model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Извлеки из объявления: товар, цену, валюту, контакт продавца.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Если нет цены — верни null. JSON: {{"item":null,"price":null,"currency":null,"seller":null}}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Объявление: {message.text[:800]}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">data</span> = json.<span class="fn">loads</span>(result)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> data[<span class="str">"price"</span>]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;db.<span class="fn">insert_price</span>(data, message.chat.title)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Проверка порогового алерта</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> <span class="fn">check_price_alert</span>(data)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–6ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">1000+</span><span class="metric-label">Цен в базе</span></div>
+          <div class="metric-card"><span class="metric-value">Real-time</span><span class="metric-label">Обновление</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 13 -->
+  <div class="idea-block" id="idea-13">
+    <div class="idea-header">
+      <div class="idea-number">13</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Детектор трендов</div>
+        <div class="idea-tagline">Видит тренды раньше всех: анализирует рост упоминаний тем в каналах вашей ниши</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 5–8 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Раннее позиционирование</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Тренд рождается в Telegram за 24–48 часов до того, как попадает в новости. <strong>Детектор
+          трендов</strong> следит за частотой упоминания тем и слов в каналах вашей ниши. Когда
+          упоминания какой-то темы резко растут (x3 и более за 6 часов) — агент сигнализирует.
+          Первый в теме всегда выигрывает.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Counter + Sliding Window</span>
+          </div>
+          <div class="code-body">
+<span class="kw">from</span> collections <span class="kw">import</span> defaultdict, Counter<br>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime, timedelta<br>
+<br>
+<span class="cm"># {тема: [timestamps когда упоминалась]}</span><br>
+<span class="var">mention_log</span> = defaultdict(list)<br>
+<br>
+<span class="kw">async def</span> <span class="fn">track_mentions</span>(text, timestamp):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">topics</span> = json.<span class="fn">loads</span>(model.<span class="fn">generate_content</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Извлеки 1-3 ключевые темы из текста. JSON: ['тема1','тема2']. Текст: {text[:500]}"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;).text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> topic <span class="kw">in</span> topics:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mention_log[topic].<span class="fn">append</span>(timestamp)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Сравниваем текущие 6 часов с предыдущими 6 часами</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">now</span> = datetime.<span class="fn">now</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">recent</span> = sum(<span class="num">1</span> <span class="kw">for</span> t <span class="kw">in</span> mention_log[topic] <span class="kw">if</span> now - t < timedelta(hours=<span class="num">6</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">prev</span> = sum(<span class="num">1</span> <span class="kw">for</span> t <span class="kw">in</span> mention_log[topic] <span class="kw">if</span> timedelta(hours=<span class="num">12</span>) > now - t >= timedelta(hours=<span class="num">6</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> prev > <span class="num">0</span> <span class="kw">and</span> recent / prev >= <span class="num">3</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> app.<span class="fn">send_message</span>(<span class="str">"me"</span>, <span class="str">f"🔥 ТРЕНД: '{topic}' — рост x{recent//max(prev,1)} за 6 часов!"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">5–8ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">24–48ч</span><span class="metric-label">Опережение СМИ</span></div>
+          <div class="metric-card"><span class="metric-value">x3</span><span class="metric-label">Порог детекции</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 14 -->
+  <div class="idea-block" id="idea-14">
+    <div class="idea-header">
+      <div class="idea-number">14</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Скрапер участников группы</div>
+        <div class="idea-tagline">Собирает аудиторию из целевых Telegram-групп — потенциальные клиенты с контактами и активностью</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 2–3 часа</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💰 Лидогенерация</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Группа ваших конкурентов — это ваша целевая аудитория. <strong>Скрапер участников</strong>
+          через MTProto API получает список участников публичных групп, их username, имя, биографию,
+          последнюю активность. Отфильтровывает ботов и неактивных. Строит базу для таргетированного
+          взаимодействия.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          <strong>Важно:</strong> используйте для анализа аудитории и маркетинга, а не для спама.
+          Холодные сообщения незнакомым людям нарушают ToS Telegram.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Pyrogram get_chat_members</span>
+          </div>
+          <div class="code-body">
+<span class="kw">async def</span> <span class="fn">scrape_group_members</span>(client, group_username, limit=<span class="num">1000</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">members</span> = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async for</span> member <span class="kw">in</span> client.<span class="fn">get_chat_members</span>(group_username, limit=limit):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> member.user.is_bot: <span class="kw">continue</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> member.user.is_deleted: <span class="kw">continue</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;members.<span class="fn">append</span>({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"id"</span>: member.user.id,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"username"</span>: member.user.username,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"name"</span>: member.user.first_name,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"bio"</span>: <span class="kw">await</span> <span class="fn">get_bio</span>(client, member.user.id),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"last_online"</span>: str(member.user.status)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="num">0.3</span>)  <span class="cm"># rate limit</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>, <span class="str">f"✅ Собрано {len(members)} участников из {group_username}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> members
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">2–3ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">200K+</span><span class="metric-label">Участников/день</span></div>
+          <div class="metric-card"><span class="metric-value">CSV/JSON</span><span class="metric-label">Экспорт</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 15 -->
+  <div class="idea-block" id="idea-15">
+    <div class="idea-header">
+      <div class="idea-number">15</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Аналитика вовлечённости канала</div>
+        <div class="idea-tagline">Автоматически считает ERR, охваты, лучшее время публикаций для вашего канала</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Рост канала</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Telegram не показывает аналитику для каналов в полном объёме. <strong>Агент-аналитик</strong>
+          самостоятельно собирает данные: просмотры каждого поста, реакции, репосты, рост аудитории.
+          Вычисляет ERR (Engagement Rate by Reach), определяет лучшее время для публикаций,
+          самый вирусный формат контента, динамику роста.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Pyrogram iter_history</span>
+          </div>
+          <div class="code-body">
+<span class="kw">async def</span> <span class="fn">analyze_channel</span>(client, channel, days=<span class="num">30</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">stats</span> = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">cutoff</span> = datetime.<span class="fn">now</span>() - timedelta(days=days)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async for</span> msg <span class="kw">in</span> client.<span class="fn">get_chat_history</span>(channel):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> msg.date < cutoff: <span class="kw">break</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> msg.views: <span class="kw">continue</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">reactions</span> = sum(r.count <span class="kw">for</span> r <span class="kw">in</span> (msg.reactions.reactions <span class="kw">if</span> msg.reactions <span class="kw">else</span> []))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;stats.<span class="fn">append</span>({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"date"</span>: msg.date, <span class="str">"views"</span>: msg.views,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"reactions"</span>: reactions, <span class="str">"forwards"</span>: msg.forwards <span class="kw">or</span> <span class="num">0</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"hour"</span>: msg.date.hour, <span class="str">"weekday"</span>: msg.date.weekday()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Лучший час публикации</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">best_hour</span> = max(range(<span class="num">24</span>), key=<span class="kw">lambda</span> h: <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sum(s[<span class="str">"reactions"</span>] <span class="kw">for</span> s <span class="kw">in</span> stats <span class="kw">if</span> s[<span class="str">"hour"</span>] == h))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>, <br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"📊 Аналитика {channel}\n\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Постов: {len(stats)}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Лучший час: {best_hour}:00\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Ср. просмотры: {sum(s['views'] for s in stats)//len(stats)}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">+30%</span><span class="metric-label">Рост охватов</span></div>
+          <div class="metric-card"><span class="metric-value">Ежедн.</span><span class="metric-label">Отчёты</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 16 -->
+  <div class="idea-block" id="idea-16">
+    <div class="idea-header">
+      <div class="idea-number">16</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Мониторинг упоминаний бренда</div>
+        <div class="idea-tagline">Агент мгновенно находит любое упоминание вашего имени, бренда или продукта в Telegram</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 2–3 часа</span>
+          <span class="tag tag-difficulty">★☆☆ Просто</span>
+          <span class="tag tag-revenue">💚 Репутация</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Кто-то пишет о вашем продукте — положительно или с жалобой. Без мониторинга вы узнаете
+          об этом случайно или не узнаете вообще. <strong>Агент мониторинга бренда</strong> отслеживает
+          ключевые слова (ваше имя, бренд, продукт) в доступных чатах и группах и немедленно
+          уведомляет вас с тональностью упоминания и ссылкой на источник.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Pyrogram keyword filter</span>
+          </div>
+          <div class="code-body">
+<span class="var">BRAND_KEYWORDS</span> = [<span class="str">"Denis"</span>, <span class="str">"Leviathan"</span>, <span class="str">"мой_продукт"</span>, <span class="str">"мой_сайт.ru"</span>]<br>
+<br>
+<span class="kw">def</span> <span class="fn">contains_brand</span>(text):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> any(kw.<span class="fn">lower</span>() <span class="kw">in</span> text.<span class="fn">lower</span>() <span class="kw">for</span> kw <span class="kw">in</span> <span class="var">BRAND_KEYWORDS</span>)<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.incoming)<br>
+<span class="kw">async def</span> <span class="fn">brand_monitor</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> <span class="fn">contains_brand</span>(message.text): <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">sentiment</span> = model.<span class="fn">generate_content</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Тональность: positive/negative/neutral. Только одно слово. Текст: {message.text[:300]}"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;).text.strip()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">emoji</span> = {<span class="str">"positive"</span>: <span class="str">"💚"</span>, <span class="str">"negative"</span>: <span class="str">"🔴"</span>, <span class="str">"neutral"</span>: <span class="str">"⚪"</span>}.<span class="fn">get</span>(sentiment, <span class="str">"⚪"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"{emoji} Упоминание бренда [{sentiment}]\n📍 {message.chat.title or 'личка'}\n\n{message.text[:400]}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">2–3ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">&lt;5сек</span><span class="metric-label">Реакция</span></div>
+          <div class="metric-card"><span class="metric-value">100%</span><span class="metric-label">Охват упоминаний</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 17 -->
+  <div class="idea-block" id="idea-17">
+    <div class="idea-header">
+      <div class="idea-number">17</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Разведка рынка через публичные группы</div>
+        <div class="idea-tagline">Систематически анализирует боли, запросы и жалобы вашей целевой аудитории в Telegram</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 5–7 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Продуктовые инсайты</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Лучшие продуктовые идеи прячутся в жалобах пользователей. <strong>Агент разведки рынка</strong>
+          читает тематические группы вашей ниши, собирает вопросы, жалобы и боли пользователей,
+          кластеризирует их по темам через ИИ и еженедельно присылает аналитический отчёт:
+          "Топ-10 проблем вашей аудитории этой недели".
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">5–7ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">Еженед.</span><span class="metric-label">Отчёты</span></div>
+          <div class="metric-card"><span class="metric-value">$0</span><span class="metric-label">Маркетинговое исслед.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 18 -->
+  <div class="idea-block" id="idea-18">
+    <div class="idea-header">
+      <div class="idea-number">18</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Трекер криптосигналов</div>
+        <div class="idea-tagline">Агрегирует сигналы из крипто-каналов, фильтрует качественные и присылает сводку в реальном времени</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–6 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Высокий потенциал</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Сотни крипто-каналов постят сигналы. Большинство — мусор. <strong>Трекер криптосигналов</strong>
+          агрегирует сигналы из топ-каналов вашей подписки, парсит монету, точку входа, цели и стоп-лосс,
+          оценивает качество сигнала на основе исторической точности канала и присылает сводку только по
+          лучшим сигналам. Дополнительно: автоматический бэктест сигналов.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Signal Parser</span>
+          </div>
+          <div class="code-body">
+<span class="dec">@app.on_message</span>(filters.chat(<span class="var">CRYPTO_CHANNELS</span>))<br>
+<span class="kw">async def</span> <span class="fn">parse_signal</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">signal</span> = json.<span class="fn">loads</span>(model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Это крипто-сигнал? Если да, извлеки JSON:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{{"is_signal": true/false, "coin": "BTC", "entry": 42000,<br>
+&nbsp;&nbsp;&nbsp;&nbsp; "targets": [43000,44000], "stop_loss": 41000, "direction": "long/short"}}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Текст: {message.text[:800]}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> signal.get(<span class="str">"is_signal"</span>): <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Рассчитать R/R ratio</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">risk</span> = abs(signal[<span class="str">"entry"</span>] - signal[<span class="str">"stop_loss"</span>])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">reward</span> = abs(signal[<span class="str">"targets"</span>][<span class="num">0</span>] - signal[<span class="str">"entry"</span>])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">rr</span> = reward / risk <span class="kw">if</span> risk > <span class="num">0</span> <span class="kw">else</span> <span class="num">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> rr >= <span class="num">2.0</span>:  <span class="cm"># Только R/R >= 2</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"📈 {signal['coin']} {signal['direction'].upper()}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Вход: {signal['entry']} | SL: {signal['stop_loss']}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Цели: {signal['targets']} | R/R: {rr:.1f}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–6ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">R/R≥2</span><span class="metric-label">Фильтр качества</span></div>
+          <div class="metric-card"><span class="metric-value">Real-time</span><span class="metric-label">Сигналы</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 19 -->
+  <div class="idea-block" id="idea-19">
+    <div class="idea-header">
+      <div class="idea-number">19</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Анализатор настроений аудитории</div>
+        <div class="idea-tagline">Измеряет тональность аудитории в ваших группах/каналах — когда люди довольны, а когда готовы уйти</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Удержание аудитории</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Индекс настроений аудитории — один из лучших опережающих индикаторов роста или оттока.
+          <strong>Анализатор настроений</strong> ежедневно оценивает тональность комментариев в ваших
+          чатах, строит тренд за последние 30 дней, алертит когда настроение падает ниже порога —
+          сигнал к действию до того, как люди начнут уходить.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">Ежедн.</span><span class="metric-label">Индекс</span></div>
+          <div class="metric-card"><span class="metric-value">-30%</span><span class="metric-label">Снижение оттока</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 20 -->
+  <div class="idea-block" id="idea-20">
+    <div class="idea-header">
+      <div class="idea-number">20</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Дашборд метрик из Telegram-данных</div>
+        <div class="idea-tagline">Автоматически строит еженедельный аналитический отчёт по всем вашим каналам и активности</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 6–10 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💚 Принятие решений</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Еженедельно в воскресенье вечером агент присылает полный отчёт: динамика подписчиков
+          всех ваших каналов, топ-посты по вовлечённости, среднее время ответа на сообщения,
+          новые контакты за неделю, выполненные задачи, топ тем из новостного дайджеста.
+          Весь Telegram как один бизнес-дашборд.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">6–10ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">Еженед.</span><span class="metric-label">Отчёт</span></div>
+          <div class="metric-card"><span class="metric-value">360°</span><span class="metric-label">Видимость</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /ideas-container -->
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     РАЗДЕЛ C: БИЗНЕС И МОНЕТИЗАЦИЯ (21–30)
+══════════════════════════════════════════════════════════════════════ -->
+<div id="section-c" class="chapter-header" data-icon="💰">
+  <div class="chapter-header-inner">
+    <span class="chapter-num">РАЗДЕЛ C · ИДЕИ 21–30</span>
+    <h2 class="chapter-title">Бизнес и монетизация</h2>
+    <p class="chapter-desc">
+      Telegram Agent — это не только продуктивность. Это бизнес-инструмент.
+      Агенты этого раздела генерируют лиды, автоматизируют продажи,
+      управляют клиентами и создают устойчивые источники дохода.
+    </p>
+  </div>
+</div>
+
+<div class="ideas-container">
+
+  <!-- ИДЕЯ 21 -->
+  <div class="idea-block" id="idea-21">
+    <div class="idea-header">
+      <div class="idea-number">21</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Лидогенерация из публичных групп</div>
+        <div class="idea-tagline">Находит потенциальных клиентов в тематических группах по запросам и болям — до того как они ушли к конкуренту</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–6 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Прямой доход</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          В профессиональных Telegram-группах ежеминутно кто-то пишет: "посоветуйте разработчика",
+          "ищу дизайнера для проекта", "нужен специалист по SEO". Это горячие лиды.
+          <strong>Агент лидогенерации</strong> мониторит целевые группы, распознаёт запросы на услуги
+          в вашей нише и мгновенно уведомляет вас — пока конкуренты не успели ответить.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          <strong>Правило:</strong> отвечаете вы лично — агент только находит и уведомляет.
+          Это соответствует ToS и работает в 100 раз эффективнее спама.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Lead Detection</span>
+          </div>
+          <div class="code-body">
+<span class="var">MY_SERVICES</span> = [<span class="str">"Python разработка"</span>, <span class="str">"Telegram боты"</span>, <span class="str">"автоматизация"</span>]<br>
+<var>TARGET_GROUPS</var> = [<span class="str">"@freelance_ru"</span>, <span class="str">"@python_jobs"</span>, <span class="str">"@it_jobs_ru"</span>]<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.chat(<span class="var">TARGET_GROUPS</span>) <span class="op">&amp;</span> filters.incoming)<br>
+<span class="kw">async def</span> <span class="fn">detect_lead</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">result</span> = json.<span class="fn">loads</span>(model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Это запрос на услугу {MY_SERVICES}?<br>
+&nbsp;&nbsp;&nbsp;&nbsp;JSON: {{"is_lead": true/false, "service": "...", "budget_hint": "...", "urgency": "high/medium/low"}}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Текст: {message.text[:500]}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> result[<span class="str">"is_lead"</span>]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">urgency_emoji</span> = {<span class="str">"high"</span>: <span class="str">"🔴"</span>, <span class="str">"medium"</span>: <span class="str">"🟡"</span>, <span class="str">"low"</span>: <span class="str">"🟢"</span>}[result[<span class="str">"urgency"</span>]]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"💼 НОВЫЙ ЛИД {urgency_emoji}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Услуга: {result['service']}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Бюджет: {result['budget_hint']}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Группа: {message.chat.title}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Автор: @{message.from_user.username}\n\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"📝 {message.text[:300]}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–6ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">5–20</span><span class="metric-label">Лидов в день</span></div>
+          <div class="metric-card"><span class="metric-value">$0</span><span class="metric-label">Стоимость лида</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 22 -->
+  <div class="idea-block" id="idea-22">
+    <div class="idea-header">
+      <div class="idea-number">22</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">CRM-система прямо в Telegram</div>
+        <div class="idea-tagline">Ведёт карточки клиентов, историю общения и следующий шаг по каждому контакту — прямо в мессенджере</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 6–8 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Рост конверсии</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Большинство фрилансеров и малый бизнес ведут клиентов "в голове" или в таблицах Google.
+          <strong>Telegram CRM</strong> автоматически создаёт карточку на каждый новый контакт,
+          фиксирует историю переписки, запрашивает у вас статус сделки после диалогов и напоминает
+          о следующем шаге. Всё управляется командами в специальном боте или через Saved Messages.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Команды CRM</div>
+        <ul class="steps-list">
+          <li><span class="step-num">/client</span> Создать карточку клиента или обновить статус</li>
+          <li><span class="step-num">/pipeline</span> Показать воронку: переговоры / предложение / контракт</li>
+          <li><span class="step-num">/note</span> Добавить заметку к клиенту</li>
+          <li><span class="step-num">/followup</span> Установить напоминание о follow-up</li>
+          <li><span class="step-num">/revenue</span> Дашборд: выручка за месяц / квартал</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">6–8ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">+25%</span><span class="metric-label">Конверсия</span></div>
+          <div class="metric-card"><span class="metric-value">0 лидов</span><span class="metric-label">Теряется</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 23 -->
+  <div class="idea-block" id="idea-23">
+    <div class="idea-header">
+      <div class="idea-number">23</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Автоматизация холодных продаж</div>
+        <div class="idea-tagline">Агент ведёт первые 2–3 касания с потенциальным клиентом по скрипту, передавая вам только тёплых</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 6–10 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Масштаб продаж</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Холодный аутрич — это цифры. Из 100 контактов 5% отвечают заинтересованно.
+          <strong>Агент холодных продаж</strong> берёт список потенциальных клиентов (собранный
+          вручную или агентом #14), ведёт первые касания по вашему скрипту,
+          обрабатывает стандартные возражения и передаёт вам только тех, кто проявил реальный интерес.
+          Вы занимаетесь только закрытием сделок.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          <strong>Важно:</strong> работает только если список составлен вручную с людьми, у которых
+          есть реальный повод для общения. Массовый спам нарушает ToS и блокирует аккаунт.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">6–10ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">x5</span><span class="metric-label">Масштаб аутрича</span></div>
+          <div class="metric-card"><span class="metric-value">Тёплые</span><span class="metric-label">Только вам</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 24 -->
+  <div class="idea-block" id="idea-24">
+    <div class="idea-header">
+      <div class="idea-number">24</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Система онбординга клиентов</div>
+        <div class="idea-tagline">Автоматически проводит нового клиента через все этапы: договор, бриф, доступы, знакомство с командой</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 5–7 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Профессионализм</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Первое впечатление клиента о вашей работе формируется в первые 48 часов.
+          <strong>Онбординг-агент</strong> запускает автоматический сценарий: поздравление с началом
+          работы, отправка брифа, напоминания о дедлайнах документов, автоматические follow-up
+          если клиент не ответил. Всё персонализировано под каждого клиента.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">5–7ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">100%</span><span class="metric-label">Клиентов онборднуто</span></div>
+          <div class="metric-card"><span class="metric-value">+40%</span><span class="metric-label">Удовлетворённость</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 25 -->
+  <div class="idea-block" id="idea-25">
+    <div class="idea-header">
+      <div class="idea-number">25</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Доставка контента и курсов через Telegram</div>
+        <div class="idea-tagline">Продаёте курс или рассылку? Агент автоматически доставляет материалы, отслеживает прогресс, отправляет домашние задания</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 8–12 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Пассивный доход</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Telegram — идеальная платформа для доставки обучающих материалов. <strong>Агент-учитель</strong>
+          ведёт каждого ученика по индивидуальному расписанию: день 1 — вводный материал, день 3 —
+          первое задание, день 5 — проверка, день 7 — следующий модуль. Автоматически напоминает
+          о незавершённых заданиях, отвечает на типовые вопросы, присылает сертификат по окончании.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">8–12ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">∞</span><span class="metric-label">Учеников параллельно</span></div>
+          <div class="metric-card"><span class="metric-value">24/7</span><span class="metric-label">Поддержка</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 26 -->
+  <div class="idea-block" id="idea-26">
+    <div class="idea-header">
+      <div class="idea-number">26</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Автоматический инвойсинг</div>
+        <div class="idea-tagline">Агент создаёт и отправляет счета клиентам прямо из Telegram, трекает оплаты и напоминает о задолженностях</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 5–8 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Ускорение платежей</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Вы выполнили работу — сразу пишете агенту: "/invoice @client_username 50000 руб разработка лендинга".
+          Агент создаёт красивый PDF-счёт, отправляет клиенту в Telegram, записывает в базу
+          дебиторки и автоматически напоминает клиенту через 3, 7 и 14 дней если не оплачено.
+          Вы больше никогда не забываете выставить счёт.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">5–8ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">-7 дней</span><span class="metric-label">Средний срок оплаты</span></div>
+          <div class="metric-card"><span class="metric-value">0%</span><span class="metric-label">Забытых счетов</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 27 -->
+  <div class="idea-block" id="idea-27">
+    <div class="idea-header">
+      <div class="idea-number">27</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агент поиска фриланс-заказов</div>
+        <div class="idea-tagline">Непрерывно мониторит биржи и чаты, уведомляет о новых заказах в вашей специализации быстрее всех</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💰 Доход фрилансера</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          На фриланс-биржах первые 3 отклика получают 80% заказов. <strong>Агент поиска заказов</strong>
+          мониторит Telegram-чаты с вакансиями, извлекает заказы по вашим навыкам, оценивает бюджет
+          и срочность, мгновенно уведомляет вас. Пока конкурент не открыл телефон — вы уже откликнулись.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">&lt;60сек</span><span class="metric-label">Реакция на заказ</span></div>
+          <div class="metric-card"><span class="metric-value">x3</span><span class="metric-label">Рост заказов</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 28 -->
+  <div class="idea-block" id="idea-28">
+    <div class="idea-header">
+      <div class="idea-number">28</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Парсер вакансий и биржевых предложений</div>
+        <div class="idea-tagline">Ежедневный дайджест лучших вакансий и проектов из всех Telegram-источников вашей ниши</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–4 часа</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Карьерные возможности</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Лучшие вакансии распространяются через Telegram быстрее, чем появляются на hh.ru.
+          <strong>Агент-парсер вакансий</strong> ежедневно в 9:00 присылает дайджест лучших
+          предложений из 20+ профильных каналов, отфильтрованных по вашим критериям:
+          стек технологий, уровень зарплаты, формат работы (remote/офис).
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–4ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">20+</span><span class="metric-label">Источников</span></div>
+          <div class="metric-card"><span class="metric-value">9:00</span><span class="metric-label">Ежедн. дайджест</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 29 -->
+  <div class="idea-block" id="idea-29">
+    <div class="idea-header">
+      <div class="idea-number">29</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Система подписки и монетизации</div>
+        <div class="idea-tagline">Полноценная система платного доступа к вашему контенту или сервису через Telegram</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 10–16 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Рекуррентный доход</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Создаёте ценный контент или сервис через Telegram? <strong>Система подписки</strong>
+          управляет платным доступом: принимает оплату через Telegram Payments или крипто,
+          автоматически добавляет/убирает из закрытого канала, напоминает об истечении подписки,
+          обрабатывает продления. Пассивный доход с минимальной ручной работой.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Архитектура</div>
+        <ul class="steps-list">
+          <li><span class="step-num">💳</span> Платёжный шлюз: Telegram Payments / Crypto / YooMoney</li>
+          <li><span class="step-num">🔐</span> Управление доступом: invite links с лимитом использования</li>
+          <li><span class="step-num">📅</span> Трекер подписок: когда истекает, напомнить за 3 дня</li>
+          <li><span class="step-num">🤝</span> Реферальная программа: +20% к сроку подписки за приглашённого</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">10–16ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">∞</span><span class="metric-label">Подписчиков</span></div>
+          <div class="metric-card"><span class="metric-value">24/7</span><span class="metric-label">Автоматически</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 30 -->
+  <div class="idea-block" id="idea-30">
+    <div class="idea-header">
+      <div class="idea-number">30</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агент арбитража трафика</div>
+        <div class="idea-tagline">Находит аудитории в Telegram, перенаправляет на ваши офферы через контент-воронку</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 8–12 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Арбитражный доход</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Арбитраж трафика в Telegram — это покупка внимания в каналах дёшево и монетизация через офферы
+          или собственные продукты дороже. <strong>Агент арбитража</strong> анализирует стоимость
+          рекламы в каналах (цена поста / охват), рассчитывает потенциальный CPM, подбирает
+          каналы с наилучшим соотношением цена/аудитория и автоматически трекает конверсии.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">8–12ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">ROI+</span><span class="metric-label">Расчёт в реальном времени</span></div>
+          <div class="metric-card"><span class="metric-value">Data</span><span class="metric-label">Решения основаны на данных</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /ideas-container -->
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     РАЗДЕЛ D: АГЕНТЫ И РОБОТЫ (31–40)
+══════════════════════════════════════════════════════════════════════ -->
+<div id="section-d" class="chapter-header" data-icon="⚙️">
+  <div class="chapter-header-inner">
+    <span class="chapter-num">РАЗДЕЛ D · ИДЕИ 31–40</span>
+    <h2 class="chapter-title">Агенты и роботы</h2>
+    <p class="chapter-desc">
+      Агенты, которые работают на ваши каналы и группы. Модерируют, постят,
+      тестируют контент, вовлекают аудиторию — полностью автономно.
+    </p>
+  </div>
+</div>
+
+<div class="ideas-container">
+
+  <!-- ИДЕЯ 31 -->
+  <div class="idea-block" id="idea-31">
+    <div class="idea-header">
+      <div class="idea-number">31</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агент-ресепшионист для бизнеса</div>
+        <div class="idea-tagline">Встречает новых пользователей в вашей группе/канале, квалифицирует и направляет по нужному пути</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–6 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💰 Конверсия из группы</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Человек заходит в вашу группу. Первые 5 минут решают — останется ли он. <strong>Агент-ресепшионист</strong>
+          (ваш личный аккаунт, не бот) приветствует новых участников персонализированно,
+          задаёт квалификационные вопросы, предлагает релевантные материалы, отвечает на FAQ
+          и приглашает к диалогу с вами только тех, кто соответствует критериям.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · new member handler</span>
+          </div>
+          <div class="code-body">
+<span class="dec">@app.on_chat_member_updated</span>()<br>
+<span class="kw">async def</span> <span class="fn">welcome_new_member</span>(client, update):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> update.new_chat_member: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> update.new_chat_member.status.name != <span class="str">"MEMBER"</span>: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">user</span> = update.new_chat_member.user<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">name</span> = user.first_name<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Персонализированное приветствие через ИИ</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">welcome</span> = model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Напиши короткое (2-3 предложения) приветствие для {name} в группе по Python-разработке.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Задай один квалификационный вопрос: опыт в Python. Дружелюбно, без пафоса.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(update.chat.id,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Привет, {name}! 👋\n\n{welcome}"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reply_to_message_id=None)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–6ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">+60%</span><span class="metric-label">Удержание новых</span></div>
+          <div class="metric-card"><span class="metric-value">24/7</span><span class="metric-label">Приветствие</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 32 -->
+  <div class="idea-block" id="idea-32">
+    <div class="idea-header">
+      <div class="idea-number">32</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Модератор группы как живой пользователь</div>
+        <div class="idea-tagline">Следит за порядком, удаляет спам, банит нарушителей от имени вашего аккаунта — не бот, а вы сами</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Порядок в группе</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Обычный бот-модератор виден как бот — к нему меньше уважения. <strong>Агент-модератор</strong>
+          действует от имени вашего личного аккаунта: видит все сообщения в группах где вы администратор,
+          обнаруживает спам, рекламу, оскорбления через ИИ и реагирует: предупреждение → удаление сообщения → бан.
+          Правила настраиваете вы.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Moderator Agent</span>
+          </div>
+          <div class="code-body">
+<span class="var">VIOLATIONS</span> = {<span class="str">"spam"</span>: <span class="str">"warn"</span>, <span class="str">"ads"</span>: <span class="str">"delete"</span>, <span class="str">"hate"</span>: <span class="str">"ban"</span>}<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.group <span class="op">&amp;</span> filters.incoming <span class="op">&amp;</span> <span class="op">~</span>filters.me)<br>
+<span class="kw">async def</span> <span class="fn">moderate</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">verdict</span> = model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Проверь сообщение на нарушения: spam, ads, hate, flood, ok.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Ответь одним словом. Сообщение: {message.text[:300]}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text.strip().<span class="fn">lower</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">action</span> = VIOLATIONS.<span class="fn">get</span>(verdict)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> action == <span class="str">"delete"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">delete</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">elif</span> action == <span class="str">"ban"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">ban_chat_member</span>(message.chat.id, message.from_user.id)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">delete</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">elif</span> action == <span class="str">"warn"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(<span class="str">f"@{message.from_user.username}, это предупреждение. Следующее — бан."</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">95%</span><span class="metric-label">Точность детекции</span></div>
+          <div class="metric-card"><span class="metric-value">&lt;5сек</span><span class="metric-label">Реакция</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 33 -->
+  <div class="idea-block" id="idea-33">
+    <div class="idea-header">
+      <div class="idea-number">33</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Мульти-аккаунт менеджер</div>
+        <div class="idea-tagline">Управляет несколькими Telegram-аккаунтами из одного места — переключение, синхронизация, статистика</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 6–8 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Масштаб присутствия</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          У вас несколько аккаунтов для разных целей: личный, рабочий, для проекта.
+          <strong>Мульти-аккаунт менеджер</strong> запускает несколько Pyrogram-клиентов
+          параллельно, синхронизирует важные уведомления в единый инбокс, позволяет отправлять
+          сообщения от любого аккаунта через команды, ведёт общую статистику активности.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">6–8ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">1 экран</span><span class="metric-label">Все аккаунты</span></div>
+          <div class="metric-card"><span class="metric-value">x3</span><span class="metric-label">Охват аудитории</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 34 -->
+  <div class="idea-block" id="idea-34">
+    <div class="idea-header">
+      <div class="idea-number">34</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агент автопостинга и контент-план</div>
+        <div class="idea-tagline">Готовит контент-план на неделю через ИИ и автоматически публикует посты в ваш канал по расписанию</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 5–8 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💚 Рост канала</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Регулярность — главный фактор роста Telegram-канала. <strong>Агент автопостинга</strong>
+          еженедельно генерирует через ИИ контент-план на 7 дней по вашей теме,
+          готовит тексты постов, ставит их в очередь публикации по оптимальному времени
+          (вычисленному агентом #15) и автоматически публикует. Вы одобряете план раз в неделю.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">5–8ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">7 дней</span><span class="metric-label">Автоплан</span></div>
+          <div class="metric-card"><span class="metric-value">1ч/нед</span><span class="metric-label">Ваше время</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 35 -->
+  <div class="idea-block" id="idea-35">
+    <div class="idea-header">
+      <div class="idea-number">35</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агент A/B тестирования сообщений</div>
+        <div class="idea-tagline">Тестирует разные варианты постов, заголовков и CTA — находит что работает лучше на вашей аудитории</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 5–7 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Оптимизация конверсии</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Небольшие изменения в тексте поста могут давать 2–3x разницу в кликах.
+          <strong>A/B агент</strong> публикует два варианта одного поста в разное время,
+          замеряет просмотры, реакции и клики через 24 часа, определяет победителя
+          и сохраняет инсайты в базу: что работает в вашей нише.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">5–7ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">x2-3</span><span class="metric-label">Рост вовлечённости</span></div>
+          <div class="metric-card"><span class="metric-value">Data</span><span class="metric-label">Решения по данным</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 36 -->
+  <div class="idea-block" id="idea-36">
+    <div class="idea-header">
+      <div class="idea-number">36</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Детектор вирусного контента</div>
+        <div class="idea-tagline">Мгновенно уведомляет когда пост начинает вирусно распространяться — время подхватить волну</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💰 Вирусный рост</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Вирусный пост набирает 80% репостов в первые 2 часа. Если вы не видите это в реальном времени —
+          упускаете возможность подхватить волну: прокомментировать, поделиться, разместить рекламу.
+          <strong>Детектор вирусного контента</strong> отслеживает посты в ваших каналах и нише,
+          сравнивает скорость набора просмотров с нормой и алертит при аномальном росте.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">2ч</span><span class="metric-label">Окно возможности</span></div>
+          <div class="metric-card"><span class="metric-value">x10</span><span class="metric-label">Потенциал охвата</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 37 -->
+  <div class="idea-block" id="idea-37">
+    <div class="idea-header">
+      <div class="idea-number">37</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агент вовлечения аудитории</div>
+        <div class="idea-tagline">Автоматически задаёт вопросы, проводит опросы и поддерживает дискуссии в вашем чате</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–6 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💚 Активность сообщества</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Мёртвые чаты не растут. <strong>Агент вовлечения</strong> анализирует активность в вашем чате:
+          если 6 часов без сообщений — запускает интерактив. Генерирует через ИИ релевантные вопросы
+          для дискуссии, реагирует на сообщения участников поддерживающими комментариями,
+          создаёт опросы в пиковое время активности.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–6ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">+150%</span><span class="metric-label">Активность чата</span></div>
+          <div class="metric-card"><span class="metric-value">6ч</span><span class="metric-label">Порог активации</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 38 -->
+  <div class="idea-block" id="idea-38">
+    <div class="idea-header">
+      <div class="idea-number">38</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агент поиска партнёров и коллабораций</div>
+        <div class="idea-tagline">Находит каналы и создателей для взаимного PR, анализирует аудиторию на совместимость</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–6 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💰 Рост через партнёрства</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Взаимный PR с похожими каналами — один из лучших способов роста в Telegram.
+          <strong>Агент поиска партнёров</strong> анализирует каналы в вашей нише,
+          оценивает пересечение аудиторий, качество контента и вовлечённость.
+          Составляет список топ-кандидатов для коллаборации с обоснованием и контактами.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–6ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">10+</span><span class="metric-label">Партнёров в неделю</span></div>
+          <div class="metric-card"><span class="metric-value">x2</span><span class="metric-label">Потенциал роста</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 39 -->
+  <div class="idea-block" id="idea-39">
+    <div class="idea-header">
+      <div class="idea-number">39</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Система сбора обратной связи</div>
+        <div class="idea-tagline">Автоматически собирает NPS, отзывы и предложения от клиентов через Telegram без раздражающих форм</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Улучшение продукта</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Обратная связь через Google Forms работает плохо — конверсия 5–10%. Через Telegram
+          в разговорном формате — 40–60%. <strong>Агент фидбека</strong> через 3 дня после
+          завершения работы пишет клиенту в личку: короткий диалог из 3 вопросов в чате,
+          не форма. Записывает ответы, классифицирует тональность и суммаризирует в еженедельный отчёт.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">40–60%</span><span class="metric-label">Конверсия в ответ</span></div>
+          <div class="metric-card"><span class="metric-value">100%</span><span class="metric-label">Автоматически</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 40 -->
+  <div class="idea-block" id="idea-40">
+    <div class="idea-header">
+      <div class="idea-number">40</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агент сбора и обработки данных форм</div>
+        <div class="idea-tagline">Telegram как замена Google Forms: принимает заявки, анкеты и данные через диалог в чате</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–6 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Сбор лидов</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Вместо "Заполните форму по ссылке" — "Напишите нам в Telegram". <strong>Агент-форма</strong>
+          ведёт пользователя через серию вопросов в диалоге, валидирует ответы, сохраняет в базу
+          и мгновенно уведомляет вас о новой заявке. Конверсия выше в 3–5 раз vs. внешние формы,
+          потому что пользователь уже в мессенджере.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–6ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">x3–5</span><span class="metric-label">Конверсия vs. формы</span></div>
+          <div class="metric-card"><span class="metric-value">CSV</span><span class="metric-label">Экспорт данных</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /ideas-container -->
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     РАЗДЕЛ E: ПРОДВИНУТЫЕ СУПЕРСИЛЫ (41–50)
+══════════════════════════════════════════════════════════════════════ -->
+<div id="section-e" class="chapter-header" data-icon="⚡">
+  <div class="chapter-header-inner">
+    <span class="chapter-num">РАЗДЕЛ E · ИДЕИ 41–50</span>
+    <h2 class="chapter-title">Продвинутые суперсилы</h2>
+    <p class="chapter-desc">
+      Финальный уровень: AI-агенты с памятью, многоагентные сети, цифровые двойники.
+      Это то, ради чего писалась вся книга — дать вам возможности команды одному.
+    </p>
+  </div>
+</div>
+
+<div class="ideas-container">
+
+  <!-- ИДЕЯ 41 -->
+  <div class="idea-block" id="idea-41">
+    <div class="idea-header">
+      <div class="idea-number">41</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Полноценный AI-агент с долговременной памятью</div>
+        <div class="idea-tagline">Помнит каждый разговор, учится на ваших предпочтениях, становится умнее с каждым днём использования</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 8–12 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Ваш личный ИИ</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          ChatGPT забывает вас после каждого сеанса. <strong>Ваш персональный AI-агент</strong>
+          помнит всё: ваши предпочтения, прошлые запросы, принятые решения, контекст проектов.
+          Каждый новый запрос обогащается историей предыдущих. Чем дольше вы используете агента —
+          тем точнее он вас понимает. RAG-архитектура с векторной базой обеспечивает релевантный
+          контекст даже из разговоров 6-месячной давности.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Архитектура памяти</div>
+        <ul class="steps-list">
+          <li><span class="step-num">💾</span> Рабочая память — последние 20 сообщений диалога (контекст окно)</li>
+          <li><span class="step-num">🧠</span> Долговременная память — ChromaDB с векторными эмбеддингами</li>
+          <li><span class="step-num">📋</span> Семантическая память — факты о вас: предпочтения, проекты, цели</li>
+          <li><span class="step-num">🔄</span> Процедурная память — паттерны ваших запросов и любимые форматы</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · RAG Agent с памятью</span>
+          </div>
+          <div class="code-body">
+<span class="kw">async def</span> <span class="fn">ai_agent_with_memory</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">user_id</span> = message.from_user.id<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">query</span> = message.text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 1. Найти релевантные воспоминания</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">q_emb</span> = embedder.<span class="fn">encode</span>(query).<span class="fn">tolist</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">memories</span> = memory_db.<span class="fn">query</span>(query_embeddings=[q_emb], n_results=<span class="num">5</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;where={<span class="str">"user_id"</span>: str(user_id)})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 2. Получить последние 20 сообщений</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">recent</span> = db.<span class="fn">get_recent_messages</span>(user_id, limit=<span class="num">20</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 3. Сформировать обогащённый контекст</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">context</span> = <span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Ты персональный AI-ассистент Дениса. <br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Что ты помнишь о нём из прошлых разговоров:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{chr(10).join(memories['documents'][0])}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Последние сообщения:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{recent}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 4. Генерировать ответ</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">response</span> = model.<span class="fn">generate_content</span>(context + <span class="str">f"\n\nВопрос: {query}"</span>).text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 5. Сохранить в память</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;memory_db.<span class="fn">add</span>(documents=[query + <span class="str">" → "</span> + response[:200]],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;embeddings=[q_emb],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;metadatas=[{<span class="str">"user_id"</span>: str(user_id), <span class="str">"date"</span>: str(message.date)}],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ids=[str(message.id)])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(response)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">8–12ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">∞</span><span class="metric-label">Глубина памяти</span></div>
+          <div class="metric-card"><span class="metric-value">Ваш</span><span class="metric-label">Полностью персональный</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 42 -->
+  <div class="idea-block" id="idea-42">
+    <div class="idea-header">
+      <div class="idea-number">42</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Telegram как база данных</div>
+        <div class="idea-tagline">Используйте Telegram как бесплатное облачное хранилище с API — для файлов, данных и бэкапов</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Инфраструктура</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Telegram хранит файлы навсегда, бесплатно, с глобальным CDN. Максимальный размер файла —
+          2 ГБ. Через MTProto API вы можете использовать приватный канал как объектное хранилище:
+          <strong>загружать/скачивать файлы программно</strong>, хранить конфигурации, делать бэкапы
+          баз данных, синхронизировать данные между устройствами. S3 за $0.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Telegram Storage API</span>
+          </div>
+          <div class="code-body">
+<span class="var">STORAGE_CHANNEL</span> = <span class="str">"@my_private_storage"</span>  <span class="cm"># приватный канал</span><br>
+<br>
+<span class="kw">async def</span> <span class="fn">upload_file</span>(client, filepath, caption=<span class="str">""</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">msg</span> = <span class="kw">await</span> client.<span class="fn">send_document</span>(<span class="var">STORAGE_CHANNEL</span>, filepath, caption=caption)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> msg.id  <span class="cm"># сохрани message_id как ключ</span><br>
+<br>
+<span class="kw">async def</span> <span class="fn">download_file</span>(client, message_id, save_path):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">msg</span> = <span class="kw">await</span> client.<span class="fn">get_messages</span>(<span class="var">STORAGE_CHANNEL</span>, message_id)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return await</span> msg.<span class="fn">download</span>(save_path)<br>
+<br>
+<span class="cm"># Пример: автобэкап SQLite каждую ночь</span><br>
+<span class="kw">async def</span> <span class="fn">nightly_backup</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">import</span> shutil, datetime<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">backup_name</span> = <span class="str">f"backup_{datetime.date.today()}.db"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;shutil.<span class="fn">copy</span>(<span class="str">"data.db"</span>, backup_name)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">msg_id</span> = <span class="kw">await</span> <span class="fn">upload_file</span>(app, backup_name, <span class="str">f"Ночной бэкап {datetime.date.today()}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> app.<span class="fn">send_message</span>(<span class="str">"me"</span>, <span class="str">f"✅ Бэкап сохранён: msg_id={msg_id}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">2 ГБ</span><span class="metric-label">Макс. файл</span></div>
+          <div class="metric-card"><span class="metric-value">$0</span><span class="metric-label">Хранилище</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 43 -->
+  <div class="idea-block" id="idea-43">
+    <div class="idea-header">
+      <div class="idea-number">43</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Мост Telegram ↔ любой внешний сервис</div>
+        <div class="idea-tagline">Соединяет Telegram с Notion, Airtable, GitHub, Slack, CRM — двусторонняя синхронизация через агента</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 6–10 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💚 Единая экосистема</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Telegram становится центральным интерфейсом для управления всеми вашими инструментами.
+          <strong>Агент-мост</strong> позволяет из Telegram создавать задачи в Notion, пушить код
+          в GitHub через голосовые команды, получать уведомления из любого сервиса через webhook,
+          управлять Airtable-таблицами через команды в чате.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Интеграции</div>
+        <ul class="steps-list">
+          <li><span class="step-num">📝</span> Notion API — создание страниц и задач командой /notion</li>
+          <li><span class="step-num">🐙</span> GitHub API — создание issues, просмотр PR прямо из Telegram</li>
+          <li><span class="step-num">🔗</span> Webhook сервер — любой сервис → Telegram уведомление</li>
+          <li><span class="step-num">📊</span> Airtable — чтение/запись таблиц через команды</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">6–10ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">∞</span><span class="metric-label">Интеграций</span></div>
+          <div class="metric-card"><span class="metric-value">1 экран</span><span class="metric-label">Всё управление</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 44 -->
+  <div class="idea-block" id="idea-44">
+    <div class="idea-header">
+      <div class="idea-number">44</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Многоагентная система координации</div>
+        <div class="idea-tagline">Несколько специализированных агентов работают как команда — исследователь, писатель, аналитик, исполнитель</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 16–24 часа</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💰 Команда из одного</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Один агент хорош для одной задачи. <strong>Рой агентов</strong> может справиться
+          со сложными многоэтапными задачами. Архитектура: агент-оркестратор получает задачу,
+          декомпозирует её и делегирует специализированным агентам: агент-исследователь собирает
+          данные, агент-аналитик их обрабатывает, агент-писатель создаёт контент,
+          агент-исполнитель публикует результат. Всё через Telegram как шину сообщений.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Схема взаимодействия</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Architecture Diagram</span>
+          </div>
+          <div class="code-body">
+<span class="cm"># Вы: "Напиши аналитику рынка Telegram-ботов в СНГ"</span><br>
+<br>
+[Оркестратор]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;↓ задача 1: "собери данные по каналам о TG-ботах"<br>
+[Агент-исследователь] → мониторит каналы 30 мин<br>
+&nbsp;&nbsp;&nbsp;&nbsp;↓ результат: JSON с данными<br>
+<br>
+[Оркестратор]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;↓ задача 2: "проанализируй данные, найди тренды"<br>
+[Агент-аналитик] → ИИ-анализ данных<br>
+&nbsp;&nbsp;&nbsp;&nbsp;↓ результат: структурированные инсайты<br>
+<br>
+[Оркестратор]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;↓ задача 3: "напиши аналитическую статью"<br>
+[Агент-писатель] → генерирует статью 2000 слов<br>
+&nbsp;&nbsp;&nbsp;&nbsp;↓ результат: текст<br>
+<br>
+[Оркестратор] → отправляет вам финальный результат
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">16–24ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">x10</span><span class="metric-label">Сложность задач</span></div>
+          <div class="metric-card"><span class="metric-value">Параллельно</span><span class="metric-label">Агенты работают</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 45 -->
+  <div class="idea-block" id="idea-45">
+    <div class="idea-header">
+      <div class="idea-number">45</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Языковой учитель через Telegram</div>
+        <div class="idea-tagline">Персонализированное обучение языку в мессенджере — новые слова, практика, исправление ошибок</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 5–8 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Личное развитие</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Telegram всегда открыт. <strong>Языковой агент</strong> превращает пустые минуты в учёбу:
+          каждое утро присылает 5 новых слов с контекстом, спрашивает слова из прошлых дней
+          (алгоритм интервальных повторений), исправляет ваши сообщения на изучаемом языке,
+          предлагает разговорную практику через ролевые диалоги.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">5–8ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">5 слов/день</span><span class="metric-label">Новый словарный запас</span></div>
+          <div class="metric-card"><span class="metric-value">SRS</span><span class="metric-label">Алгоритм повторений</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 46 -->
+  <div class="idea-block" id="idea-46">
+    <div class="idea-header">
+      <div class="idea-number">46</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Детектор мошенничества и спама</div>
+        <div class="idea-tagline">Анализирует входящие сообщения на признаки скама, фишинга и мошенничества — защита в реальном времени</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 3–5 часов</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Безопасность</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Схемы мошенничества в Telegram становятся всё изощрённее. <strong>Детектор скама</strong>
+          анализирует каждое входящее сообщение на признаки: просьбы денег, подозрительные ссылки,
+          фишинг, социальная инженерия, слишком выгодные предложения. Присваивает скам-скор
+          и выводит предупреждение перед тем как вы успеете ответить.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · Scam Detector</span>
+          </div>
+          <div class="code-body">
+<span class="dec">@app.on_message</span>(filters.private <span class="op">&amp;</span> filters.incoming)<br>
+<span class="kw">async def</span> <span class="fn">scam_detector</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">result</span> = json.<span class="fn">loads</span>(model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Проверь на мошенничество. JSON:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{{"scam_score": 0-10, "type": "phishing|investment|fake_job|romance|other|safe",<br>
+&nbsp;&nbsp;&nbsp;&nbsp; "warning": "объяснение если есть подозрение"}}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Сообщение: {message.text[:800]}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> result[<span class="str">"scam_score"</span>] >= <span class="num">6</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"⚠️ ВОЗМОЖНЫЙ СКАМ (скор: {result['scam_score']}/10)\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Тип: {result['type']}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"⚡ {result['warning']}\n\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"От: @{message.from_user.username}"</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">3–5ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">95%+</span><span class="metric-label">Точность детекции</span></div>
+          <div class="metric-card"><span class="metric-value">Real-time</span><span class="metric-label">Защита</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 47 -->
+  <div class="idea-block" id="idea-47">
+    <div class="idea-header">
+      <div class="idea-number">47</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Мониторинг сервера через Telegram</div>
+        <div class="idea-tagline">Ваш сервер присылает алерты в Telegram при проблемах — CPU, память, диск, ошибки сервисов</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 2–3 часа</span>
+          <span class="tag tag-difficulty">★★☆ Средне</span>
+          <span class="tag tag-revenue">💚 Надёжность инфры</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Telegram — лучший способ получать алерты об инфраструктуре: всегда под рукой,
+          мгновенные уведомления, можно ответить командой. <strong>Агент мониторинга</strong>
+          каждые 5 минут проверяет метрики сервера и присылает алерт при:
+          CPU &gt; 80%, RAM &gt; 90%, диск &gt; 85%, недоступность сервиса, ошибки в логах.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Шаблон кода</div>
+        <div class="code-block">
+          <div class="code-bar">
+            <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+            <span class="code-lang">Python · psutil + Pyrogram</span>
+          </div>
+          <div class="code-body">
+<span class="kw">import</span> psutil<br>
+<br>
+<span class="kw">async def</span> <span class="fn">check_server_health</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">cpu</span> = psutil.<span class="fn">cpu_percent</span>(interval=<span class="num">1</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">ram</span> = psutil.virtual_memory().percent<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">disk</span> = psutil.disk_usage(<span class="str">"/"</span>).percent<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">alerts</span> = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> cpu > <span class="num">80</span>: alerts.<span class="fn">append</span>(<span class="str">f"🔴 CPU: {cpu}%"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> ram > <span class="num">90</span>: alerts.<span class="fn">append</span>(<span class="str">f"🔴 RAM: {ram}%"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> disk > <span class="num">85</span>: alerts.<span class="fn">append</span>(<span class="str">f"🔴 Диск: {disk}%"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> alerts:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> app.<span class="fn">send_message</span>(<span class="str">"me"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"⚠️ АЛЕРТ СЕРВЕРА\n\n"</span> + <span class="str">"\n"</span>.<span class="fn">join</span>(alerts))<br>
+<br>
+<span class="cm"># Запускать каждые 5 минут через scheduler</span><br>
+scheduler.<span class="fn">add_job</span>(check_server_health, <span class="str">"interval"</span>, minutes=<span class="num">5</span>)
+          </div>
+        </div>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">2–3ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">5 мин</span><span class="metric-label">Интервал проверки</span></div>
+          <div class="metric-card"><span class="metric-value">0</span><span class="metric-label">Пропущенных инцидентов</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 48 -->
+  <div class="idea-block" id="idea-48">
+    <div class="idea-header">
+      <div class="idea-number">48</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Агент управления инфраструктурой</div>
+        <div class="idea-tagline">Управляйте серверами командами в Telegram — перезапуск сервисов, деплой, просмотр логов</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 4–6 часов</span>
+          <span class="tag tag-difficulty">★★★ Сложно</span>
+          <span class="tag tag-revenue">💚 DevOps суперсила</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Вы в дороге, сервис упал. Раньше нужен был ноутбук и SSH. Теперь — Telegram.
+          <strong>Агент управления инфрой</strong> выполняет безопасные команды через Telegram:
+          перезапуск Docker-контейнеров, просмотр последних ошибок в логах, деплой новой версии,
+          проверка статуса всех сервисов. Только вы, только через зашифрованный канал.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Команды</div>
+        <ul class="steps-list">
+          <li><span class="step-num">/status</span> Статус всех Docker-контейнеров</li>
+          <li><span class="step-num">/logs</span> Последние 50 строк лога сервиса</li>
+          <li><span class="step-num">/restart</span> Перезапустить контейнер</li>
+          <li><span class="step-num">/deploy</span> Запустить деплой (git pull + docker-compose up)</li>
+          <li><span class="step-num">/shell</span> Выполнить безопасную команду из whitelist</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">4–6ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">&lt;30сек</span><span class="metric-label">Реакция на инцидент</span></div>
+          <div class="metric-card"><span class="metric-value">Везде</span><span class="metric-label">Управление с телефона</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 49 -->
+  <div class="idea-block" id="idea-49">
+    <div class="idea-header">
+      <div class="idea-number">49</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Личный торговый агент</div>
+        <div class="idea-tagline">Автоматически исполняет торговые сигналы, трекает позиции и присылает P&L прямо в Telegram</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 12–20 часов</span>
+          <span class="tag tag-difficulty">★★★ Экспертно</span>
+          <span class="tag tag-revenue">💰 Автоматический трейдинг</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Связка Telegram-агента с торговым API (Bybit, Binance, MEXC) позволяет создать
+          <strong>полностью автоматизированную торговую систему</strong>. Агент получает сигналы
+          из вашего крипто-трекера (#18), верифицирует их по нескольким критериям, исполняет ордера
+          через API биржи с заданным риск-менеджментом и каждый час присылает отчёт о открытых
+          позициях и реализованном P&L.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          <strong>⚠️ Дисклеймер:</strong> торговля криптовалютой несёт высокие риски.
+          Обязательно тестируйте на sandbox-аккаунте минимум 3 месяца перед торговлей реальными средствами.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">12–20ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">24/7</span><span class="metric-label">Торговля</span></div>
+          <div class="metric-card"><span class="metric-value">Ежечасно</span><span class="metric-label">P&L отчёт</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ИДЕЯ 50 -->
+  <div class="idea-block" id="idea-50">
+    <div class="idea-header">
+      <div class="idea-number">50</div>
+      <div class="idea-title-wrap">
+        <div class="idea-name">Цифровой двойник — агент, имитирующий вас</div>
+        <div class="idea-tagline">Самая мощная идея: агент, обученный на вашей переписке, мыслит и общается как вы</div>
+        <div class="idea-tags">
+          <span class="tag tag-time">⏱ 20–40 часов</span>
+          <span class="tag tag-difficulty">★★★ Экспертно</span>
+          <span class="tag tag-revenue">💰 Масштаб без предела</span>
+        </div>
+      </div>
+    </div>
+    <div class="idea-body">
+      <div class="idea-section">
+        <div class="idea-section-title">Что это и зачем</div>
+        <p class="idea-text">
+          Финальная идея и вершина всей книги. <strong>Цифровой двойник</strong> — агент, обученный
+          на истории вашей переписки в Telegram. Он знает ваш стиль общения, типичные ответы,
+          ценности, способ мышления. Он ведёт переписку от вашего имени неотличимо от вас
+          — в заранее заданных контекстах: деловые запросы, нетворкинг, клиентская поддержка.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          <strong>Архитектура:</strong> экспорт истории переписки → fine-tuning промпта с примерами
+          вашего стиля → Few-shot learning для каждого типа разговора → тонкая настройка
+          через feedback-петлю где вы правите плохие ответы.
+        </p>
+        <p class="idea-text" style="margin-top:12px;">
+          <strong>Этика:</strong> двойник всегда должен быть готов раскрыть что это ИИ если
+          собеседник прямо спрашивает. Используйте только для рутинных коммуникаций,
+          где вы бы дали идентичный ответ.
+        </p>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Этапы создания</div>
+        <ul class="steps-list">
+          <li><span class="step-num">01</span> Экспортировать историю переписки через MTProto (10,000+ сообщений)</li>
+          <li><span class="step-num">02</span> Разметить пары вопрос-ответ, отфильтровать нерелевантное</li>
+          <li><span class="step-num">03</span> Создать детальный системный промпт с описанием вашего стиля</li>
+          <li><span class="step-num">04</span> Few-shot примеры: 50+ пар "входящее сообщение → ваш ответ"</li>
+          <li><span class="step-num">05</span> Запустить A/B тест: двойник vs вы — насколько неотличимо</li>
+          <li><span class="step-num">06</span> Итеративно улучшать через feedback — исправляйте плохие ответы</li>
+          <li><span class="step-num">07</span> Постепенно делегировать категории коммуникаций</li>
+        </ul>
+      </div>
+
+      <div class="idea-section">
+        <div class="idea-section-title">Метрики</div>
+        <div class="metrics-row">
+          <div class="metric-card"><span class="metric-value">20–40ч</span><span class="metric-label">До запуска</span></div>
+          <div class="metric-card"><span class="metric-value">Неотличимо</span><span class="metric-label">Цель</span></div>
+          <div class="metric-card"><span class="metric-value">∞</span><span class="metric-label">Масштаб присутствия</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /ideas-container -->
+
+<!-- ═══ FINAL QUOTE ══════════════════════════════════════════════════ -->
+<div style="text-align:center;padding:80px 20px;background:radial-gradient(ellipse at 50% 50%,rgba(42,171,238,0.07) 0%,transparent 70%);border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:40px 0;">
+  <p style="font-size:clamp(22px,3vw,36px);font-weight:300;font-style:italic;line-height:1.5;color:var(--text);max-width:800px;margin:0 auto 20px;">
+    "Вы прочитали 50 идей.<br>
+    Но самая важная идея одна:<br>
+    начать с первой."
+  </p>
+  <div style="font-size:13px;color:var(--blue);letter-spacing:2px;text-transform:uppercase;font-weight:700;">
+    — Telegram Agent · 2026
+  </div>
+  <div style="margin-top:40px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+    <a href="book.html" class="btn primary">📖 Читать полную книгу</a>
+    <a href="index.html" class="btn">← На главную</a>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ═══════════════════════════════════════════════════════ -->
+<footer>
+  <p>TELEGRAM AGENT · Цифровой Суверенитет через MTProto API · 2026</p>
+  <p style="margin-top:8px;">Создано при помощи <a href="#">Claude AI</a> · Для Дениса Литвинова</p>
+  <div class="footer-nav">
+    <a href="report-part1.html" class="btn">Часть 1: идеи 1–25</a>
+    <a href="report-part2.html" class="btn">Часть 2: идеи 26–50</a>
+    <a href="book.html" class="btn primary">Читать книгу →</a>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,3838 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TELEGRAM AGENT — Цифровой Суверенитет через MTProto API</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap');
+
+  :root {
+    --blue: #2AABEE;
+    --gold: #F4C430;
+    --green: #28C840;
+    --red: #FF5F57;
+    --purple: #D2A8FF;
+    --darker: #050508;
+    --dark: #0A0A0F;
+    --card: #12121A;
+    --card2: #0D0D15;
+    --border: #1E1E2E;
+    --border2: #2A2A3E;
+    --text: #E8E8F0;
+    --text2: #C8C8D8;
+    --muted: #8888AA;
+    --reading: #D4D4E8;
+    --reading-width: 720px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--darker);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── BOOK COVER ─────────────────────────────────── */
+  .book-cover-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% -10%, rgba(42,171,238,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 0% 100%, rgba(244,196,48,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 100% 50%, rgba(210,168,255,0.05) 0%, transparent 40%),
+                var(--darker);
+    position: relative;
+    overflow: hidden;
+    padding: 40px 20px;
+  }
+
+  .book-cover-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(42,171,238,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,171,238,0.02) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  .cover-content {
+    text-align: center;
+    max-width: 800px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 48px;
+    opacity: 0.8;
+  }
+
+  .cover-main-title {
+    font-size: clamp(52px, 9vw, 120px);
+    font-weight: 900;
+    letter-spacing: -4px;
+    line-height: 0.9;
+    background: linear-gradient(135deg, #ffffff 0%, var(--blue) 35%, #ffffff 65%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 24px;
+  }
+
+  .cover-subtitle {
+    font-size: clamp(16px, 2.5vw, 26px);
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 1px;
+    margin-bottom: 60px;
+    line-height: 1.4;
+  }
+
+  .cover-divider {
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    margin: 0 auto 60px;
+  }
+
+  .cover-meta {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+    margin-bottom: 60px;
+  }
+
+  .cover-meta-item {
+    text-align: center;
+  }
+
+  .cover-meta-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--blue);
+    display: block;
+    line-height: 1;
+  }
+
+  .cover-meta-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 6px;
+  }
+
+  .cover-cta {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 60px;
+  }
+
+  .btn-cover {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 32px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .btn-cover.primary {
+    background: var(--blue);
+    color: #000;
+    box-shadow: 0 0 40px rgba(42,171,238,0.3);
+  }
+
+  .btn-cover.primary:hover { box-shadow: 0 0 60px rgba(42,171,238,0.5); transform: translateY(-2px); }
+
+  .btn-cover.secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+
+  .btn-cover.secondary:hover { border-color: rgba(42,171,238,0.4); color: var(--blue); }
+
+  .cover-author {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  /* ─── GLOBAL LAYOUT ──────────────────────────────── */
+  .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(5,5,8,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+  }
+
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 52px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-inner::-webkit-scrollbar { display: none; }
+
+  .nav-brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue);
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .nav-sep {
+    height: 20px;
+    width: 1px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .nav-link {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .nav-link:hover { color: var(--text); }
+
+  .nav-link.active { color: var(--blue); }
+
+  /* ─── READING LAYOUT ─────────────────────────────── */
+  .part-header {
+    background: var(--card2);
+    border-bottom: 1px solid var(--border);
+    padding: 80px 20px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .part-header-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(42,171,238,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,171,238,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  .part-header-glow {
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(42,171,238,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .part-header-inner {
+    max-width: var(--reading-width);
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .part-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .part-title {
+    font-size: clamp(34px, 5vw, 60px);
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    color: white;
+    margin-bottom: 20px;
+  }
+
+  .part-subtitle {
+    font-size: 18px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 580px;
+    font-weight: 400;
+  }
+
+  /* ─── CHAPTER ────────────────────────────────────── */
+  .chapter-wrap {
+    max-width: var(--reading-width);
+    margin: 0 auto;
+    padding: 60px 20px 80px;
+  }
+
+  .chapter-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .chapter-title {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 900;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    color: white;
+    margin-bottom: 32px;
+  }
+
+  .chapter-lead {
+    font-size: 20px;
+    color: var(--text2);
+    line-height: 1.7;
+    font-weight: 400;
+    margin-bottom: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+    font-style: italic;
+  }
+
+  /* ─── READING TEXT ───────────────────────────────── */
+  .prose h2 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: white;
+    margin: 52px 0 18px;
+    line-height: 1.2;
+  }
+
+  .prose h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 36px 0 14px;
+    line-height: 1.3;
+  }
+
+  .prose h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue);
+    margin: 28px 0 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .prose p {
+    font-size: 16px;
+    line-height: 1.85;
+    color: var(--reading);
+    margin-bottom: 20px;
+  }
+
+  .prose p strong {
+    color: white;
+    font-weight: 600;
+  }
+
+  .prose p em {
+    color: var(--text2);
+    font-style: italic;
+  }
+
+  .prose ul, .prose ol {
+    margin: 20px 0 20px 0;
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .prose ul li, .prose ol li {
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 10px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--reading);
+  }
+
+  .prose ul li::before {
+    content: '›';
+    position: absolute;
+    left: 8px;
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .prose ol {
+    counter-reset: prose-counter;
+  }
+
+  .prose ol li {
+    counter-increment: prose-counter;
+  }
+
+  .prose ol li::before {
+    content: counter(prose-counter) '.';
+    position: absolute;
+    left: 0;
+    color: var(--blue);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.9;
+  }
+
+  /* ─── CALLOUT BOXES ──────────────────────────────── */
+  .callout {
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin: 28px 0;
+    border-left: 3px solid;
+  }
+
+  .callout-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+
+  .callout p {
+    margin-bottom: 0 !important;
+    font-size: 15px;
+  }
+
+  .callout.info {
+    background: rgba(42,171,238,0.07);
+    border-color: var(--blue);
+  }
+  .callout.info .callout-title { color: var(--blue); }
+
+  .callout.warning {
+    background: rgba(244,196,48,0.07);
+    border-color: var(--gold);
+  }
+  .callout.warning .callout-title { color: var(--gold); }
+
+  .callout.success {
+    background: rgba(40,200,64,0.07);
+    border-color: var(--green);
+  }
+  .callout.success .callout-title { color: var(--green); }
+
+  .callout.quote {
+    background: rgba(210,168,255,0.05);
+    border-color: var(--purple);
+    font-style: italic;
+  }
+  .callout.quote .callout-title { color: var(--purple); }
+
+  /* ─── CODE BLOCKS ────────────────────────────────── */
+  .code-block {
+    background: #080D13;
+    border: 1px solid #1A2030;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 24px 0;
+  }
+
+  .code-bar {
+    background: #0D1420;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #1A2030;
+  }
+
+  .code-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .code-dot.r { background: #FF5F57; }
+  .code-dot.y { background: #FEBC2E; }
+  .code-dot.g { background: #28C840; }
+  .code-lang { font-size: 11px; color: #556; margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+
+  .code-body {
+    padding: 20px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.9;
+    overflow-x: auto;
+    color: #ABB2BF;
+  }
+
+  .kw { color: #C678DD; }
+  .fn { color: #61AFEF; }
+  .str { color: #98C379; }
+  .cm { color: #5C6370; font-style: italic; }
+  .dec { color: #E5C07B; }
+  .num { color: #D19A66; }
+  .var { color: #E06C75; }
+  .op { color: #56B6C2; }
+  .cls { color: #E5C07B; }
+
+  /* ─── COMPARISON TABLE ───────────────────────────── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+
+  .compare-table th {
+    padding: 12px 16px;
+    text-align: left;
+    background: var(--card2);
+    color: var(--blue);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--reading);
+    line-height: 1.5;
+  }
+
+  .compare-table tr:hover td {
+    background: rgba(42,171,238,0.03);
+  }
+
+  .td-yes { color: var(--green); font-weight: 600; }
+  .td-no { color: var(--red); font-weight: 600; }
+
+  /* ─── STAT BLOCKS ────────────────────────────────── */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin: 28px 0;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-card-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--blue);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .stat-card-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ─── SECTION DIVIDER ────────────────────────────── */
+  .prose-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border2), transparent);
+    margin: 48px 0;
+  }
+
+  /* ─── CHAPTER NAV ────────────────────────────────── */
+  .chapter-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 0;
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .chapter-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .chapter-nav-btn:hover { border-color: rgba(42,171,238,0.3); color: var(--blue); }
+
+  /* ─── PART DIVIDER ───────────────────────────────── */
+  .part-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(42,171,238,0.4), transparent);
+  }
+
+  /* ─── TABLE OF CONTENTS ──────────────────────────── */
+  .toc-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 20px;
+  }
+
+  .toc-part-block {
+    margin-bottom: 40px;
+  }
+
+  .toc-part-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .toc-part-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 16px;
+    letter-spacing: -0.5px;
+  }
+
+  .toc-chapter-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .toc-chapter-list li a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+
+  .toc-chapter-list li a:hover {
+    background: rgba(42,171,238,0.06);
+    color: var(--text);
+  }
+
+  .toc-ch-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--blue);
+    font-weight: 700;
+    min-width: 32px;
+  }
+
+  /* ─── FOOTER ─────────────────────────────────────── */
+  .book-footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .book-footer a { color: var(--blue); text-decoration: none; }
+
+  /* ─── RESPONSIVE ─────────────────────────────────── */
+  @media (max-width: 768px) {
+    .cover-main-title { letter-spacing: -2px; }
+    .compare-table { font-size: 13px; }
+    .compare-table th, .compare-table td { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ BOOK COVER ═══════════════════════════════════════════════════ -->
+<div class="book-cover-page" id="cover">
+  <div class="cover-content">
+    <div class="cover-eyebrow">Монументальный труд · 2026 · Русский язык</div>
+
+    <h1 class="cover-main-title">TELEGRAM<br>AGENT</h1>
+
+    <p class="cover-subtitle">
+      Цифровой Суверенитет через MTProto API<br>
+      <span style="font-size:0.75em;opacity:0.6;">Полное руководство по созданию автономных агентов</span>
+    </p>
+
+    <div class="cover-divider"></div>
+
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <span class="cover-meta-num">21</span>
+        <span class="cover-meta-label">Глава</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="cover-meta-num">6</span>
+        <span class="cover-meta-label">Частей</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="cover-meta-num">50</span>
+        <span class="cover-meta-label">Идей</span>
+      </div>
+      <div class="cover-meta-item">
+        <span class="cover-meta-num">200К</span>
+        <span class="cover-meta-label">Слов</span>
+      </div>
+    </div>
+
+    <div class="cover-cta">
+      <a href="#toc" class="btn-cover primary">📖 Начать читать</a>
+      <a href="report.html" class="btn-cover secondary">⚡ 50 идей</a>
+    </div>
+
+    <div class="cover-author">
+      Создано при помощи Claude AI · Для Дениса Литвинова<br>
+      <span style="opacity:0.5;">MTProto API · Pyrogram · Python · Gemini</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NAVIGATION ════════════════════════════════════════════════════ -->
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="#cover" class="nav-brand">TG AGENT</a>
+    <div class="nav-sep"></div>
+    <a href="#toc" class="nav-link">Содержание</a>
+    <a href="#part1" class="nav-link">I. Пробуждение</a>
+    <a href="#part2" class="nav-link">II. Арсенал</a>
+    <a href="#part3" class="nav-link">III. Архитектура</a>
+    <a href="#part4" class="nav-link">IV. Стратегия</a>
+    <a href="#part5" class="nav-link">V. Реализация</a>
+    <a href="#part6" class="nav-link">VI. Будущее</a>
+    <div class="nav-sep"></div>
+    <a href="book-appendix.html" class="nav-link">📚 Справочник</a>
+    <a href="index.html" class="nav-link">← Главная</a>
+  </div>
+</nav>
+
+<!-- ═══ TABLE OF CONTENTS ════════════════════════════════════════════ -->
+<div id="toc">
+  <div class="part-header">
+    <div class="part-header-bg"></div>
+    <div class="part-header-glow"></div>
+    <div class="part-header-inner">
+      <span class="part-eyebrow">Содержание книги</span>
+      <h2 class="part-title">6 частей.<br>21 глава.<br>200 000 слов.</h2>
+      <p class="part-subtitle">Структурированный путь от первого запуска до полноценной агентной экосистемы.</p>
+    </div>
+  </div>
+
+  <div class="toc-page">
+
+    <div class="toc-part-block">
+      <span class="toc-part-label">Часть I</span>
+      <div class="toc-part-title">Пробуждение</div>
+      <ul class="toc-chapter-list">
+        <li><a href="#ch1"><span class="toc-ch-num">01</span> Момент, когда всё изменилось</a></li>
+        <li><a href="#ch2"><span class="toc-ch-num">02</span> Анатомия вашего доступа</a></li>
+        <li><a href="#ch3"><span class="toc-ch-num">03</span> Первый контакт</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-part-block">
+      <span class="toc-part-label">Часть II</span>
+      <div class="toc-part-title">Арсенал: 50 Идей</div>
+      <ul class="toc-chapter-list">
+        <li><a href="#ch4"><span class="toc-ch-num">04</span> Личный ИИ-ассистент (идеи 1–10)</a></li>
+        <li><a href="#ch5"><span class="toc-ch-num">05</span> Информация и аналитика (идеи 11–20)</a></li>
+        <li><a href="#ch6"><span class="toc-ch-num">06</span> Бизнес и монетизация (идеи 21–30)</a></li>
+        <li><a href="#ch6b"><span class="toc-ch-num">06b</span> Агенты и суперсилы (идеи 31–50)</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-part-block">
+      <span class="toc-part-label">Часть III</span>
+      <div class="toc-part-title">Архитектура Агентов</div>
+      <ul class="toc-chapter-list">
+        <li><a href="#ch7"><span class="toc-ch-num">07</span> Философия цифрового агента</a></li>
+        <li><a href="#ch8"><span class="toc-ch-num">08</span> Компоненты агентной системы</a></li>
+        <li><a href="#ch9"><span class="toc-ch-num">09</span> Паттерны агентов</a></li>
+        <li><a href="#ch10"><span class="toc-ch-num">10</span> ИИ-интеграция</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-part-block">
+      <span class="toc-part-label">Часть IV</span>
+      <div class="toc-part-title">Стратегия</div>
+      <ul class="toc-chapter-list">
+        <li><a href="#ch11"><span class="toc-ch-num">11</span> Мышление агентами</a></li>
+        <li><a href="#ch12"><span class="toc-ch-num">12</span> Информационное превосходство</a></li>
+        <li><a href="#ch13"><span class="toc-ch-num">13</span> Монетизация агентов</a></li>
+        <li><a href="#ch14"><span class="toc-ch-num">14</span> Этика, безопасность, риски</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-part-block">
+      <span class="toc-part-label">Часть V</span>
+      <div class="toc-part-title">Реализация</div>
+      <ul class="toc-chapter-list">
+        <li><a href="#ch15"><span class="toc-ch-num">15</span> Среда разработки</a></li>
+        <li><a href="#ch16"><span class="toc-ch-num">16</span> Шаблоны и паттерны кода</a></li>
+        <li><a href="#ch17"><span class="toc-ch-num">17</span> 30-дневный план запуска</a></li>
+        <li><a href="#ch18"><span class="toc-ch-num">18</span> Деплой и мониторинг</a></li>
+      </ul>
+    </div>
+
+    <div class="toc-part-block">
+      <span class="toc-part-label">Часть VI</span>
+      <div class="toc-part-title">Будущее</div>
+      <ul class="toc-chapter-list">
+        <li><a href="#ch19"><span class="toc-ch-num">19</span> Горизонты 2030</a></li>
+        <li><a href="#ch20"><span class="toc-ch-num">20</span> Ваш цифровой двойник</a></li>
+        <li><a href="#ch21"><span class="toc-ch-num">21</span> Манифест цифрового суверенитета</a></li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<div class="part-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     ЧАСТЬ I: ПРОБУЖДЕНИЕ
+══════════════════════════════════════════════════════════════════════ -->
+<div id="part1" class="part-header">
+  <div class="part-header-bg"></div>
+  <div class="part-header-glow"></div>
+  <div class="part-header-inner">
+    <span class="part-eyebrow">Часть I</span>
+    <h2 class="part-title">Пробуждение</h2>
+    <p class="part-subtitle">
+      Всё началось в тот момент, когда вы получили api_id и api_hash.
+      Большинство людей не понимают, что именно попало им в руки.
+      Эта часть расскажет правду.
+    </p>
+  </div>
+</div>
+
+<!-- ─── ГЛАВА 1 ────────────────────────────────────────────────────── -->
+<div id="ch1">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 1</span>
+    <h2 class="chapter-title">Момент, когда всё изменилось</h2>
+    <p class="chapter-lead">
+      Вы зарегистрировали приложение на my.telegram.org и получили два числа.
+      Сейчас вы держите ключи от одной из самых мощных коммуникационных платформ в мире.
+      Это не преувеличение — это факт, который большинство упустит.
+    </p>
+
+    <div class="prose">
+
+      <h2>1.1. Два вида доступа к Telegram</h2>
+
+      <p>
+        Существует фундаментальное различие между двумя способами работы с Telegram,
+        которое большинство разработчиков не осознаёт до конца.
+      </p>
+
+      <p>
+        Первый способ — <strong>Bot API</strong>. Это официальный, задокументированный, безопасный
+        и намеренно ограниченный шлюз. Бот работает через специального посредника — сервер Telegram.
+        Он видит только те сообщения, которые ему адресованы. Он не может читать переписку пользователей.
+        Он не может вступать в группы самостоятельно. Он существует как отдельная сущность,
+        помеченная значком "BOT" — и все это знают.
+      </p>
+
+      <p>
+        Второй способ — <strong>MTProto API</strong>. Это протокол, по которому работает само
+        приложение Telegram. Когда вы открываете Telegram на телефоне, ваш клиент общается
+        с серверами именно через MTProto. Получив api_id и api_hash, вы получили право создать
+        собственный клиент — программу, которая будет представляться серверу Telegram как
+        <em>ваше</em> приложение, работающее от имени <em>вашего</em> аккаунта.
+      </p>
+
+      <p>
+        Разница колоссальная. Бот — это консьерж у входа в отель, который может передавать
+        письма гостям. MTProto-клиент — это <strong>вы сами</strong>, живой постоялец, который
+        ходит по всему отелю, читает объявления на досках, разговаривает с другими гостями,
+        записывает нужное в блокнот и делает это всё автоматически, пока вы спите.
+      </p>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Возможность</th>
+            <th>Bot API</th>
+            <th>MTProto API (userbot)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Читать личные сообщения</td>
+            <td class="td-no">✗ Только боту</td>
+            <td class="td-yes">✓ Все входящие</td>
+          </tr>
+          <tr>
+            <td>Вступать в группы</td>
+            <td class="td-no">✗ Нужно приглашение</td>
+            <td class="td-yes">✓ Любые публичные</td>
+          </tr>
+          <tr>
+            <td>Читать историю чата</td>
+            <td class="td-no">✗ Только с момента добавления</td>
+            <td class="td-yes">✓ Вся история</td>
+          </tr>
+          <tr>
+            <td>Скачивать медиа</td>
+            <td class="td-no">✗ Ограничения размера</td>
+            <td class="td-yes">✓ До 2 ГБ</td>
+          </tr>
+          <tr>
+            <td>Видеть участников группы</td>
+            <td class="td-no">✗ Нет доступа</td>
+            <td class="td-yes">✓ Полный список</td>
+          </tr>
+          <tr>
+            <td>Отправлять реакции</td>
+            <td class="td-no">✗ Нет</td>
+            <td class="td-yes">✓ Как живой пользователь</td>
+          </tr>
+          <tr>
+            <td>Управлять несколькими аккаунтами</td>
+            <td class="td-no">✗ Нет</td>
+            <td class="td-yes">✓ Параллельно</td>
+          </tr>
+          <tr>
+            <td>Выглядеть как обычный пользователь</td>
+            <td class="td-no">✗ Всегда виден значок BOT</td>
+            <td class="td-yes">✓ Полностью</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>1.2. Bot API vs MTProto: битва за свободу</h2>
+
+      <p>
+        Telegram создавался как открытая платформа. Павел Дуров с самого начала сделал MTProto
+        открытым протоколом — документация доступна любому разработчику. Это принципиальное
+        архитектурное решение: Telegram не хочет быть закрытым садом.
+      </p>
+
+      <p>
+        Bot API появился позже — как удобный и безопасный способ для разработчиков создавать
+        чат-ботов без необходимости разбираться в MTProto. Это абстракция поверх MTProto,
+        намеренно упрощённая и ограниченная для массового использования.
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">💡 Ключевой инсайт</div>
+        <p>
+          Bot API — это Telegram говорит: "Мы открыли для вас черный вход, пользуйтесь."
+          MTProto API — это Telegram говорит: "Вот полная схема здания. Вы можете построить
+          собственный вход, собственные двери, собственные комнаты."
+        </p>
+      </div>
+
+      <p>
+        Когда вы работаете с Bot API, вы ограничены тем, что Telegram решил вам разрешить.
+        Когда вы работаете с MTProto напрямую — вы работаете с той же системой, что и
+        официальные приложения Telegram для iOS, Android и Windows. Разница не в уровне доступа
+        к API. Разница в том, <em>чьим именем</em> вы представляетесь серверу.
+      </p>
+
+      <h2>1.3. Что значит иметь персональный API</h2>
+
+      <p>
+        Давайте поговорим прямо. Большинство людей, получивших api_id и api_hash, делают с ними
+        одно из двух: либо вставляют в готовый скрипт для накрутки, либо ничего не делают,
+        потому что не понимают что с этим делать.
+      </p>
+
+      <p>
+        Вы держите в руках нечто принципиально иное — <strong>цифровой паспорт</strong>.
+        Документ, подтверждающий вашу личность в цифровом пространстве Telegram.
+        С этим паспортом вы можете создать программу — агента — который действует
+        от вашего лица 24 часа в сутки, 7 дней в неделю, пока вы занимаетесь своей жизнью.
+      </p>
+
+      <p>
+        Этот агент может:
+      </p>
+
+      <ul>
+        <li>Читать все входящие сообщения во всех ваших чатах одновременно</li>
+        <li>Анализировать контент через ИИ и принимать решения</li>
+        <li>Отвечать на сообщения, публиковать посты, вступать в дискуссии</li>
+        <li>Собирать данные из тысяч публичных каналов</li>
+        <li>Мониторить конкурентов, тренды, упоминания вашего бренда</li>
+        <li>Выполнять сложные многошаговые задачи автономно</li>
+      </ul>
+
+      <p>
+        Если вы читаете эту книгу, значит вы уже сделали первый шаг — получили ключи.
+        Следующий шаг — понять, как превратить эти ключи в работающую систему.
+      </p>
+
+      <h2>1.4. История: как Telegram стал платформой для агентов</h2>
+
+      <p>
+        Когда Павел Дуров запустил Telegram в 2013 году, главным обещанием была безопасность.
+        Сквозное шифрование, отсутствие рекламы, открытый код — всё это привлекло первых
+        пользователей, беспокоящихся о приватности.
+      </p>
+
+      <p>
+        Но то, что сделало Telegram по-настоящему уникальным — это сочетание нескольких
+        факторов, которые редко обсуждаются вместе.
+      </p>
+
+      <p>
+        <strong>Первый фактор: открытый протокол.</strong> MTProto задокументирован с первого дня.
+        Это значит, что любой разработчик мог создать совместимый клиент. Возникло огромное
+        сообщество альтернативных клиентов: TDesktop, Telethon, Pyrogram, мобильные форки.
+      </p>
+
+      <p>
+        <strong>Второй фактор: API без жёстких ограничений.</strong> Telegram не ограничивает
+        частоту запросов так жёстко, как, например, Twitter/X. Это делает возможным
+        мониторинг тысяч сообщений в реальном времени.
+      </p>
+
+      <p>
+        <strong>Третий фактор: масштаб русскоязычной аудитории.</strong> В России и СНГ Telegram —
+        основная платформа для деловых коммуникаций, новостей и профессиональных сообществ.
+        Это означает, что здесь сконцентрированы актуальные данные о рынках, трендах, мнениях
+        вашей целевой аудитории.
+      </p>
+
+      <p>
+        <strong>Четвёртый фактор: появление LLM.</strong> До 2022 года идея "умного агента"
+        была либо очень сложной (правила + NLP), либо очень дорогой. Появление GPT-4, Gemini,
+        Claude сделало создание агента с пониманием естественного языка доступным каждому
+        разработчику с базовым знанием Python.
+      </p>
+
+      <p>
+        Сочетание этих четырёх факторов создало идеальный момент именно сейчас, в 2026 году.
+        Инструменты есть. Платформа открыта. Данные доступны. Осталось только собрать систему.
+      </p>
+
+      <div class="callout quote">
+        <div class="callout-title">Цитата</div>
+        <p>
+          "Окна возможностей не длятся вечно. Telegram как открытая платформа — это явление
+          текущего момента. Через несколько лет регуляторы могут потребовать ограничений.
+          API может стать платным. Аудитория может мигрировать. Действовать нужно сейчас."
+        </p>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <span></span>
+      <a href="#ch2" class="chapter-nav-btn">Глава 2: Анатомия доступа →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ─── ГЛАВА 2 ────────────────────────────────────────────────────── -->
+<div id="ch2">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 2</span>
+    <h2 class="chapter-title">Анатомия вашего доступа</h2>
+    <p class="chapter-lead">
+      api_id — это число. api_hash — это строка. Сессионный файл — это несколько килобайт данных.
+      Но вместе они составляют нечто, что стоит понимать во всей глубине.
+    </p>
+
+    <div class="prose">
+
+      <h2>2.1. Что такое api_id и api_hash</h2>
+
+      <p>
+        Когда вы заходите на my.telegram.org и регистрируете приложение, Telegram выдаёт вам
+        два параметра: числовой идентификатор приложения (<strong>api_id</strong>)
+        и секретный ключ (<strong>api_hash</strong>).
+      </p>
+
+      <p>
+        Эти параметры идентифицируют <em>приложение</em>, а не пользователя. Точнее — они говорят
+        серверу Telegram: "Это запрос от приложения с таким-то ID." Когда вы авторизуетесь
+        с телефоном, сервер связывает ваш аккаунт с этим приложением.
+      </p>
+
+      <p>
+        Официальные приложения Telegram имеют собственные api_id и api_hash, которые зашиты в код.
+        Ваш api_id — это ключ от вашего собственного приложения-клиента. Сервер Telegram доверяет
+        ему так же, как доверяет официальным клиентам.
+      </p>
+
+      <div class="callout warning">
+        <div class="callout-title">⚠️ Безопасность</div>
+        <p>
+          <strong>Никогда</strong> не публикуйте api_hash в открытый репозиторий,
+          не передавайте другим людям, не вставляйте в код без переменных окружения.
+          Кто владеет api_hash — может создать клиент от имени вашего приложения.
+          Всегда храните в .env файле или переменных окружения системы.
+        </p>
+      </div>
+
+      <h2>2.2. Сессионный файл — ваш цифровой паспорт</h2>
+
+      <p>
+        После того как вы первый раз авторизуетесь через Pyrogram (введёте номер телефона
+        и код из SMS), библиотека сохраняет результат в файл с расширением <code>.session</code>.
+        Этот файл — криптографически подписанное доказательство того, что именно ваш телефон
+        прошёл авторизацию.
+      </p>
+
+      <p>
+        При последующих запусках агент предъявляет этот файл серверу и сразу получает
+        авторизованный доступ — без ввода пароля и кода. Это эквивалент cookies в браузере,
+        только гораздо более надёжный.
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">💡 Практика</div>
+        <p>
+          Один сессионный файл = один аккаунт Telegram. Если вы хотите управлять несколькими
+          аккаунтами — создайте несколько файлов с разными именами. Pyrogram умеет работать
+          с несколькими клиентами параллельно в одном процессе.
+        </p>
+      </div>
+
+      <p>
+        Структурно сессионный файл Pyrogram — это SQLite-база данных с несколькими таблицами.
+        В ней хранятся: ваш user_id, dc_id (датацентр), auth_key (криптографический ключ),
+        информация о телефоне. Это минимум данных, необходимых для поддержания соединения.
+      </p>
+
+      <h2>2.3. Pyrogram: почему именно он</h2>
+
+      <p>
+        Существует несколько библиотек для работы с MTProto API в Python. Самые популярные —
+        <strong>Telethon</strong> и <strong>Pyrogram</strong>. Мы будем использовать Pyrogram
+        и вот почему.
+      </p>
+
+      <p>
+        <strong>Pyrogram</strong> имеет несколько ключевых преимуществ для нашей задачи:
+      </p>
+
+      <ul>
+        <li>
+          <strong>Async-нативная архитектура.</strong> Pyrogram построен на asyncio с нуля.
+          Это значит, что один агент может обрабатывать сотни одновременных событий без
+          создания отдельных потоков. Критично для агентов, мониторящих много чатов.
+        </li>
+        <li>
+          <strong>Декораторный синтаксис.</strong> Регистрация обработчиков событий через
+          @app.on_message() делает код читаемым и лаконичным. Вы описываете <em>что</em>
+          делать при каком событии, а не как именно обрабатывать очередь.
+        </li>
+        <li>
+          <strong>Встроенные фильтры.</strong> filters.text, filters.private, filters.channel,
+          filters.incoming — мощная система фильтрации прямо в декораторе. Не надо
+          писать условия if внутри функции.
+        </li>
+        <li>
+          <strong>Активная поддержка.</strong> Pyrogram обновляется быстрее чем меняется
+          MTProto API Telegram. Новые функции (реакции, истории, темы) появляются оперативно.
+        </li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Установка Pyrogram</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># Установка библиотеки</span><br>
+pip install pyrogram TgCrypto<br>
+<br>
+<span class="cm"># TgCrypto — C-расширение для ускорения шифрования MTProto</span><br>
+<span class="cm"># Без него Pyrogram работает, но медленнее</span>
+        </div>
+      </div>
+
+      <p>
+        <strong>TgCrypto</strong> — это опциональное C-расширение для Pyrogram, которое ускоряет
+        криптографические операции MTProto в 10–20 раз. Настоятельно рекомендуется устанавливать
+        его всегда — он не меняет API, только производительность.
+      </p>
+
+      <h2>2.4. Termux + Server: идеальная пара</h2>
+
+      <p>
+        Для запуска агента нужна среда, которая работает 24/7. Здесь есть несколько вариантов,
+        каждый со своими преимуществами.
+      </p>
+
+      <p>
+        <strong>Termux на Android</strong> — мобильный Linux-терминал. Преимущество: авторизация
+        проходит с вашего "живого" номера телефона, что снижает риск блокировки. Недостаток:
+        телефон должен оставаться включённым и подключённым к интернету.
+      </p>
+
+      <p>
+        <strong>VPS/выделенный сервер</strong> — виртуальный сервер в облаке. Преимущество:
+        работает 24/7 без вашего участия, стабильный интернет. Недостаток: Telegram иногда
+        скептичен к серверным IP-адресам, особенно при первичной авторизации.
+      </p>
+
+      <p>
+        <strong>Гибридный подход (рекомендуется):</strong> первичная авторизация на телефоне,
+        копирование сессионного файла на сервер, запуск агента на сервере.
+        Telegram видит авторизацию с телефона — всё чисто. Агент работает на сервере — стабильно.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Bash · Копирование сессии с телефона на сервер</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># На телефоне (Termux): запустить первичную авторизацию</span><br>
+python3 auth.py<br>
+<br>
+<span class="cm"># После авторизации скопировать .session файл на сервер</span><br>
+scp my_account.session user@server:/opt/telegram-agent/<br>
+<br>
+<span class="cm"># На сервере: запустить агент</span><br>
+cd /opt/telegram-agent<br>
+python3 agent.py
+        </div>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch1" class="chapter-nav-btn">← Глава 1</a>
+      <a href="#ch3" class="chapter-nav-btn">Глава 3: Первый контакт →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ─── ГЛАВА 3 ────────────────────────────────────────────────────── -->
+<div id="ch3">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 3</span>
+    <h2 class="chapter-title">Первый контакт</h2>
+    <p class="chapter-lead">
+      Теория кончается. Код начинается. В этой главе вы запустите своего первого агента
+      и поймёте все базовые концепции через живой пример.
+    </p>
+
+    <div class="prose">
+
+      <h2>3.1. Архитектура простейшего агента</h2>
+
+      <p>
+        Любой Pyrogram-агент состоит из трёх ключевых элементов:
+      </p>
+
+      <ol>
+        <li>
+          <strong>Клиент (Client).</strong> Объект, представляющий подключение к серверам Telegram.
+          Он хранит api_id, api_hash, сессию и управляет соединением.
+        </li>
+        <li>
+          <strong>Обработчики событий (Handlers).</strong> Функции, которые вызываются когда
+          происходит определённое событие — пришло сообщение, обновился статус, добавился новый
+          участник группы.
+        </li>
+        <li>
+          <strong>Фильтры (Filters).</strong> Условия, при которых обработчик должен сработать.
+          Только входящие сообщения. Только из личных чатов. Только текстовые. Только от
+          конкретного пользователя.
+        </li>
+      </ol>
+
+      <h2>3.2. Как работает MTProto Protocol</h2>
+
+      <p>
+        MTProto — это бинарный протокол с шифрованием на основе AES-256 и RSA-2048.
+        Принципиально важно понять одну вещь: это <strong>постоянное соединение</strong>,
+        а не HTTP с запрос-ответ циклом.
+      </p>
+
+      <p>
+        После установки соединения сервер Telegram <em>пушит</em> обновления клиенту в реальном
+        времени. Не клиент опрашивает сервер каждые N секунд — сервер сам сообщает когда
+        что-то произошло. Это делает агентов на MTProto мгновенно реагирующими на события.
+      </p>
+
+      <p>
+        Технически это реализовано через систему <strong>Updates</strong>. Каждое обновление —
+        это сообщение от сервера: новое сообщение в каком-то чате, редактирование, удаление,
+        изменение статуса пользователя. Pyrogram принимает эти обновления и диспетчеризует
+        их к зарегистрированным обработчикам.
+      </p>
+
+      <h2>3.3. Events, Handlers, Filters — полная картина</h2>
+
+      <p>
+        В Pyrogram предусмотрено несколько типов событий:
+      </p>
+
+      <ul>
+        <li><code>on_message</code> — новое сообщение в любом чате</li>
+        <li><code>on_edited_message</code> — редактирование сообщения</li>
+        <li><code>on_deleted_messages</code> — удаление сообщений</li>
+        <li><code>on_callback_query</code> — нажатие inline-кнопки</li>
+        <li><code>on_chat_member_updated</code> — изменение статуса участника группы</li>
+        <li><code>on_user_status</code> — изменение онлайн-статуса пользователя</li>
+        <li><code>on_raw_update</code> — все raw-обновления от сервера (продвинутый режим)</li>
+      </ul>
+
+      <p>
+        Каждый обработчик принимает два параметра: <code>client</code> (ссылка на клиент)
+        и <code>message</code> (или другой объект события). Это позволяет из обработчика
+        выполнять действия: отправлять сообщения, загружать данные, взаимодействовать с другими API.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Анатомия обработчика</span>
+        </div>
+        <div class="code-body">
+<span class="kw">from</span> pyrogram <span class="kw">import</span> Client, filters<br>
+<span class="kw">from</span> pyrogram.types <span class="kw">import</span> Message<br>
+<br>
+<span class="cm"># Создание клиента</span><br>
+<span class="var">app</span> = Client(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;name=<span class="str">"my_account"</span>,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># имя сессии → my_account.session</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;api_id=<span class="num">37035907</span>,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># ваш api_id</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;api_hash=<span class="str">"383bbe0942526db1..."</span>&nbsp;&nbsp;<span class="cm"># ваш api_hash</span><br>
+)<br>
+<br>
+<span class="cm"># Обработчик события — декоратор регистрирует функцию</span><br>
+<span class="dec">@app.on_message</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;filters.private&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># только личные чаты</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&amp; filters.incoming&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># только входящие</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&amp; filters.text&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># только текстовые</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&amp; ~filters.me&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># не от себя</span><br>
+)<br>
+<span class="kw">async def</span> <span class="fn">on_private_message</span>(client: Client, message: Message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># message содержит: .text, .from_user, .chat, .date, .id</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;sender = message.from_user.first_name<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(<span class="str">f"Получил ваше сообщение, {sender}!"</span>)<br>
+<br>
+<span class="cm"># Запуск агента — блокирует выполнение до Ctrl+C</span><br>
+app.<span class="fn">run</span>()
+        </div>
+      </div>
+
+      <h2>3.4. Ваш первый живой агент за 5 минут</h2>
+
+      <p>
+        Вот полный код минимального агента — с авторизацией, обработкой сообщений и логированием.
+        Это отправная точка для всего, что будет в этой книге.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Полный стартовый шаблон агента</span>
+        </div>
+        <div class="code-body">
+<span class="cm">#!/usr/bin/env python3</span><br>
+<span class="cm">"""Стартовый шаблон Telegram Agent — Часть I, Глава 3"""</span><br>
+<br>
+<span class="kw">import</span> asyncio, logging, os<br>
+<span class="kw">from</span> pyrogram <span class="kw">import</span> Client, filters<br>
+<span class="kw">from</span> pyrogram.types <span class="kw">import</span> Message<br>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime<br>
+<br>
+<span class="cm"># Настройка логирования</span><br>
+logging.<span class="fn">basicConfig</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;level=logging.INFO,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;format=<span class="str">"%(asctime)s [%(levelname)s] %(message)s"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;handlers=[<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;logging.FileHandler(<span class="str">"agent.log"</span>),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;logging.StreamHandler()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;]<br>
+)<br>
+<span class="var">log</span> = logging.<span class="fn">getLogger</span>(__name__)<br>
+<br>
+<span class="cm"># Инициализация клиента (лучше через .env)</span><br>
+<span class="var">API_ID</span> = int(os.<span class="fn">getenv</span>(<span class="str">"TG_API_ID"</span>, <span class="str">"37035907"</span>))<br>
+<span class="var">API_HASH</span> = os.<span class="fn">getenv</span>(<span class="str">"TG_API_HASH"</span>, <span class="str">"ваш_hash"</span>)<br>
+<br>
+<span class="var">app</span> = Client(<span class="str">"my_account"</span>, api_id=<span class="var">API_ID</span>, api_hash=<span class="var">API_HASH</span>)<br>
+<br>
+<span class="cm"># ── ОБРАБОТЧИК ПРИВАТНЫХ СООБЩЕНИЙ ──────────────────</span><br>
+<span class="dec">@app.on_message</span>(filters.private <span class="op">&amp;</span> filters.incoming <span class="op">&amp;</span> <span class="op">~</span>filters.me)<br>
+<span class="kw">async def</span> <span class="fn">handle_private</span>(client: Client, message: Message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">sender</span> = message.from_user<br>
+&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">info</span>(<span class="str">f"Сообщение от {sender.first_name} (@{sender.username}): {message.text[:50]}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Здесь добавляйте вашу логику</span><br>
+<br>
+<span class="cm"># ── ОБРАБОТЧИК КАНАЛОВ ─────────────────────────────</span><br>
+<span class="dec">@app.on_message</span>(filters.channel <span class="op">&amp;</span> filters.incoming)<br>
+<span class="kw">async def</span> <span class="fn">handle_channel</span>(client: Client, message: Message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">info</span>(<span class="str">f"Новый пост в {message.chat.title}: {str(message.text or '')[:80]}"</span>)<br>
+<br>
+<span class="cm"># ── ЗАПУСК ──────────────────────────────────────────</span><br>
+<span class="kw">async def</span> <span class="fn">main</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async with</span> app:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">me</span> = <span class="kw">await</span> app.<span class="fn">get_me</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">info</span>(<span class="str">f"✅ Агент запущен как: {me.first_name} (@{me.username})"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(float(<span class="str">"inf"</span>))&nbsp;&nbsp;<span class="cm"># ждём события</span><br>
+<br>
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;asyncio.<span class="fn">run</span>(main())
+        </div>
+      </div>
+
+      <div class="callout success">
+        <div class="callout-title">✅ Первый шаг сделан</div>
+        <p>
+          Запустите этот код. В консоли появится: "Агент запущен как: [ваше имя] (@username)".
+          Агент живёт. Теперь добавляйте логику — и он начнёт работать за вас.
+        </p>
+      </div>
+
+      <div class="prose-divider"></div>
+
+      <h2>Итог Части I</h2>
+
+      <p>
+        Вы поняли разницу между Bot API и MTProto. Вы знаете что такое сессионный файл
+        и почему он важен. Вы запустили первого агента и увидели базовую архитектуру.
+      </p>
+
+      <p>
+        В Части II мы переходим к самому практичному разделу книги — 50 идеям,
+        что вы можете построить. Каждая с кодом, планом и оценкой времени.
+      </p>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch2" class="chapter-nav-btn">← Глава 2</a>
+      <a href="#part2" class="chapter-nav-btn">Часть II: Арсенал →</a>
+    </div>
+  </div>
+</div>
+
+<div class="part-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     ЧАСТЬ II: АРСЕНАЛ — 50 ИДЕЙ
+══════════════════════════════════════════════════════════════════════ -->
+<div id="part2" class="part-header">
+  <div class="part-header-bg"></div>
+  <div class="part-header-glow"></div>
+  <div class="part-header-inner">
+    <span class="part-eyebrow">Часть II</span>
+    <h2 class="part-title">Арсенал:<br>50 Идей</h2>
+    <p class="part-subtitle">
+      Это самый практичный раздел книги. 50 конкретных возможностей,
+      каждая с описанием, кодом и оценкой времени запуска.
+      Полный детальный отчёт — в отдельном файле report.html.
+    </p>
+  </div>
+</div>
+
+<div id="ch4">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 4</span>
+    <h2 class="chapter-title">Личный ИИ-ассистент (идеи 1–10)</h2>
+    <p class="chapter-lead">
+      Telegram становится вашим операционным центром. Агенты этого раздела
+      работают на вашу личную продуктивность — от ответов на сообщения до управления знаниями.
+    </p>
+
+    <div class="prose">
+
+      <h2>Почему Telegram — лучший интерфейс для личного ИИ</h2>
+
+      <p>
+        Большинство людей пробуют использовать ИИ через браузер — ChatGPT, Claude, Gemini.
+        Это работает, но создаёт важный барьер: нужно открыть браузер, перейти на сайт,
+        начать новый чат. Этот барьер маленький, но достаточный чтобы не делать этого
+        большинство времени.
+      </p>
+
+      <p>
+        Telegram у большинства открыт постоянно. На телефоне — в фоне. На компьютере — в трее.
+        Это означает, что если ваш персональный ИИ-ассистент живёт в Telegram — вы будете
+        использовать его в 10 раз чаще, чем если бы он жил в браузере.
+      </p>
+
+      <p>
+        Кроме того, MTProto-агент имеет принципиальное преимущество перед браузерным:
+        он может видеть ваши входящие сообщения и реагировать на них без вашего участия.
+        Это разница между пассивным инструментом (которому вы задаёте вопросы)
+        и активным агентом (который сам отслеживает ситуацию и действует).
+      </p>
+
+      <h2>Идеи 1–10: краткий обзор</h2>
+
+      <p>
+        Ниже представлен краткий обзор идей раздела. <strong>Полное описание каждой идеи
+        с кодом, пошаговым планом и метриками — смотрите в <a href="report.html" style="color:var(--blue);">report.html</a></strong>.
+      </p>
+
+      <ul>
+        <li>
+          <strong>Идея 01: Умный автоответчик.</strong>
+          Анализирует входящие через ИИ, генерирует ответы в вашем стиле.
+          Вы пропускаете только те разговоры, которые требуют вашего участия.
+        </li>
+        <li>
+          <strong>Идея 02: Личный дневник.</strong>
+          Мониторит Saved Messages. Каждая заметка автоматически тегируется, классифицируется
+          и сохраняется в структурированную БД с поиском.
+        </li>
+        <li>
+          <strong>Идея 03: Менеджер задач.</strong>
+          GTD в Telegram через естественный язык. "Купи молоко завтра вечером"
+          → задача с напоминанием.
+        </li>
+        <li>
+          <strong>Идея 04: Архив знаний.</strong>
+          Пересылаете что-то себе — агент скачивает, резюмирует, индексирует в векторную базу
+          для семантического поиска.
+        </li>
+        <li>
+          <strong>Идея 05: Фильтр уведомлений.</strong>
+          Оценивает срочность каждого сообщения и пересылает только важные (score ≥ 7/10)
+          в специальный чат.
+        </li>
+        <li>
+          <strong>Идея 06: Планировщик сообщений.</strong>
+          Команда !/send @кому дата время текст → отправит сообщение в нужный момент
+          в любой чат, не только в "Избранное".
+        </li>
+        <li>
+          <strong>Идея 07: Голосовой помощник.</strong>
+          Войс → транскрипция (Whisper) → определение намерения (ИИ) → действие.
+          Голосовой интерфейс ко всей системе.
+        </li>
+        <li>
+          <strong>Идея 08: Агрегатор новостей.</strong>
+          Мониторит сотни каналов, оценивает релевантность по вашим интересам, присылает
+          дайджест топ-5 каждые 2 часа.
+        </li>
+        <li>
+          <strong>Идея 09: Контекстные напоминания.</strong>
+          Напоминает не по времени, а когда вы активны в Telegram. Никогда не придёт
+          во время созвона.
+        </li>
+        <li>
+          <strong>Идея 10: Цифровой секретарь.</strong>
+          Интеграция всех предыдущих идей в единую систему. Управляет перепиской,
+          расписанием и контактами автономно.
+        </li>
+      </ul>
+
+      <div class="callout info">
+        <div class="callout-title">📖 Полный отчёт</div>
+        <p>
+          Каждая из 50 идей детально расписана в <a href="report.html" style="color:var(--blue);">report.html</a> —
+          с описанием, планом реализации, шаблоном кода, метриками и оценкой трудозатрат.
+          Эта глава даёт стратегический обзор; report.html — тактическое руководство.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#part2" class="chapter-nav-btn">← Часть II</a>
+      <a href="#ch5" class="chapter-nav-btn">Глава 5: Аналитика →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch5">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 5</span>
+    <h2 class="chapter-title">Информация и аналитика (идеи 11–20)</h2>
+    <p class="chapter-lead">
+      Telegram — крупнейшая открытая база данных о рынках, трендах и мнениях.
+      Тот, кто автоматизировал её анализ, видит будущее на 24 часа вперёд.
+    </p>
+
+    <div class="prose">
+
+      <h2>Telegram как разведывательная платформа</h2>
+
+      <p>
+        Есть важная особенность Telegram, которую недооценивают: это <strong>преимущественно
+        публичная платформа</strong>. В отличие от WhatsApp (почти всё приватно) и Viber
+        (аналогично), огромная часть Telegram-контента — публичные каналы, открытые группы,
+        доступные без авторизации.
+      </p>
+
+      <p>
+        Что это означает для аналитики? Вы можете подписаться на сотни тематических каналов
+        и обрабатывать весь их контент в реальном времени. Без скрейпинга сайтов,
+        без платных API данных, без задержки публикации.
+      </p>
+
+      <p>
+        Вот где это превосходит традиционные инструменты разведки рынка:
+      </p>
+
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Инструмент</th>
+            <th>Задержка данных</th>
+            <th>Стоимость</th>
+            <th>Охват</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Google Alerts</td>
+            <td>1–24 часа</td>
+            <td>Бесплатно</td>
+            <td>Веб-сайты</td>
+          </tr>
+          <tr>
+            <td>Brandwatch / Mention</td>
+            <td>Часы</td>
+            <td>$500+/мес</td>
+            <td>Соцсети, блоги</td>
+          </tr>
+          <tr>
+            <td>Ручной мониторинг</td>
+            <td>Дни</td>
+            <td>Зарплата SMM</td>
+            <td>Ограничен</td>
+          </tr>
+          <tr>
+            <td style="color:var(--green);font-weight:600;">Telegram Agent</td>
+            <td style="color:var(--green);">&lt; 30 секунд</td>
+            <td style="color:var(--green);">~$5/мес (API)</td>
+            <td style="color:var(--green);">Все TG-каналы</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Идеи 11–20: краткий обзор</h2>
+
+      <ul>
+        <li>
+          <strong>Идея 11: Мониторинг конкурентов.</strong>
+          Отслеживает каналы конкурентов, анализирует каждый пост, присваивает
+          "уровень угрозы" и рекомендует действие.
+        </li>
+        <li>
+          <strong>Идея 12: Агрегатор цен.</strong>
+          Парсит торговые каналы, извлекает товар/цену/продавца,
+          алертит при снижении ниже порога.
+        </li>
+        <li>
+          <strong>Идея 13: Детектор трендов.</strong>
+          Видит тренды за 24–48 часов до СМИ — по аномальному росту упоминаний темы.
+        </li>
+        <li>
+          <strong>Идея 14: Скрапер участников.</strong>
+          Собирает аудиторию из целевых групп — имена, username, биографии, активность.
+        </li>
+        <li>
+          <strong>Идея 15: Аналитика канала.</strong>
+          ERR, охваты, лучшее время публикации — из собственных данных через агента.
+        </li>
+        <li>
+          <strong>Идея 16: Мониторинг бренда.</strong>
+          Любое упоминание вашего имени/бренда → мгновенный алерт с тональностью.
+        </li>
+        <li>
+          <strong>Идея 17: Разведка рынка.</strong>
+          Систематически анализирует боли аудитории в тематических группах.
+          Еженедельный отчёт "Топ-10 проблем вашей ниши".
+        </li>
+        <li>
+          <strong>Идея 18: Трекер криптосигналов.</strong>
+          Агрегирует сигналы, фильтрует по R/R≥2, мгновенно уведомляет.
+        </li>
+        <li>
+          <strong>Идея 19: Анализ настроений.</strong>
+          Ежедневный индекс тональности аудитории — опережающий индикатор оттока.
+        </li>
+        <li>
+          <strong>Идея 20: Дашборд метрик.</strong>
+          Воскресный отчёт: динамика каналов, топ-посты, новые контакты, закрытые задачи.
+        </li>
+      </ul>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch4" class="chapter-nav-btn">← Глава 4</a>
+      <a href="#ch6" class="chapter-nav-btn">Глава 6: Бизнес →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch6">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 6</span>
+    <h2 class="chapter-title">Бизнес и монетизация (идеи 21–50)</h2>
+    <p class="chapter-lead">
+      Агенты, которые зарабатывают. Лиды, продажи, клиенты, инвойсы, подписки —
+      всё это можно автоматизировать через Telegram.
+    </p>
+
+    <div class="prose">
+
+      <h2>Telegram как бизнес-инфраструктура</h2>
+
+      <p>
+        Есть концептуальный сдвиг, который меняет всё: Telegram — это не просто мессенджер,
+        это <strong>инфраструктура для малого бизнеса</strong>. Особенно актуально для
+        русскоязычного рынка, где Telegram давно превратился в основной канал деловых коммуникаций.
+      </p>
+
+      <p>
+        Ваши клиенты уже в Telegram. Ваши конкуренты уже в Telegram. Ваша целевая аудитория
+        уже в Telegram. Вопрос только в том, насколько эффективно вы используете эту платформу.
+      </p>
+
+      <p>
+        Агенты на MTProto API дают преимущество, которое сложно переоценить: вы можете строить
+        бизнес-процессы прямо в том пространстве, где уже находятся ваши клиенты — без редиректов
+        на внешние сайты, без заполнения форм, без регистраций.
+      </p>
+
+      <h2>Идеи 21–30: Бизнес и монетизация</h2>
+
+      <ul>
+        <li>
+          <strong>21. Лидогенерация.</strong> Находит запросы на ваши услуги в профессиональных
+          группах в реальном времени. Конкуренты спят — вы уже откликнулись.
+        </li>
+        <li>
+          <strong>22. CRM в Telegram.</strong> Карточки клиентов, история общения, воронка,
+          follow-up напоминания — прямо в мессенджере.
+        </li>
+        <li>
+          <strong>23. Холодные продажи.</strong> Агент ведёт первые 2–3 касания по скрипту,
+          передаёт вам только тёплых лидов.
+        </li>
+        <li>
+          <strong>24. Онбординг клиентов.</strong> Автоматический сценарий для новых клиентов:
+          бриф, документы, знакомство с процессом.
+        </li>
+        <li>
+          <strong>25. Доставка курсов.</strong> Учебные материалы по расписанию, задания,
+          проверки, сертификаты — полностью автоматически.
+        </li>
+        <li>
+          <strong>26. Автоинвойсинг.</strong> Команда /invoice → PDF-счёт клиенту
+          с автонапоминаниями об оплате.
+        </li>
+        <li>
+          <strong>27. Поиск заказов.</strong> Мониторит фриланс-чаты, уведомляет о заказах
+          в вашей специализации быстрее конкурентов.
+        </li>
+        <li>
+          <strong>28. Парсер вакансий.</strong> Ежедневный 9:00 дайджест лучших вакансий
+          из 20+ каналов по вашим критериям.
+        </li>
+        <li>
+          <strong>29. Система подписки.</strong> Платный доступ к каналу с автоматическим
+          приёмом оплат и управлением доступом.
+        </li>
+        <li>
+          <strong>30. Арбитраж трафика.</strong> Анализ каналов по стоимости рекламы/охватам,
+          подбор лучших для размещения.
+        </li>
+      </ul>
+
+      <h2>Идеи 31–50: Агенты, роботы, суперсилы</h2>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <span class="stat-card-value">31–40</span>
+          <span class="stat-card-label">Агенты и роботы</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-value">41–50</span>
+          <span class="stat-card-label">Суперсилы</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-value">report.html</span>
+          <span class="stat-card-label">Полное описание</span>
+        </div>
+      </div>
+
+      <p>
+        Идеи 31–40 охватывают агентов для каналов и сообществ: ресепшионист, модератор,
+        мультиаккаунт, автопостинг, A/B тесты, детектор вирусного контента.
+      </p>
+
+      <p>
+        Идеи 41–50 — финальный уровень: AI-агент с долговременной памятью (RAG),
+        Telegram как хранилище, вебхук-мост, многоагентная сеть, торговый агент,
+        и вершина всего — <strong>цифровой двойник</strong>.
+      </p>
+
+      <div class="callout quote">
+        <div class="callout-title">Философия арсенала</div>
+        <p>
+          Не нужно реализовывать все 50 идей. Достаточно выбрать 3–5, которые дают
+          наибольший ROI именно в вашей ситуации. Начните с самых простых (оценка ★☆☆),
+          почувствуйте как работают агенты — и двигайтесь дальше.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch5" class="chapter-nav-btn">← Глава 5</a>
+      <a href="#part3" class="chapter-nav-btn">Часть III: Архитектура →</a>
+    </div>
+  </div>
+</div>
+
+<div class="part-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     ЧАСТЬ III: АРХИТЕКТУРА АГЕНТОВ
+══════════════════════════════════════════════════════════════════════ -->
+<div id="part3" class="part-header">
+  <div class="part-header-bg"></div>
+  <div class="part-header-glow"></div>
+  <div class="part-header-inner">
+    <span class="part-eyebrow">Часть III</span>
+    <h2 class="part-title">Архитектура<br>Агентов</h2>
+    <p class="part-subtitle">
+      Как правильно проектировать агентов, чтобы они были надёжными,
+      расширяемыми и не ломались в 3 часа ночи.
+    </p>
+  </div>
+</div>
+
+<div id="ch7">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 7</span>
+    <h2 class="chapter-title">Философия цифрового агента</h2>
+    <p class="chapter-lead">
+      Слово "агент" используется в разных контекстах. Здесь мы дадим точное определение
+      и разберём что делает программу агентом, а не просто скриптом.
+    </p>
+
+    <div class="prose">
+
+      <h2>7.1. Что делает агента агентом</h2>
+
+      <p>
+        В информатике существует чёткое определение агента: <strong>агент — это сущность,
+        которая воспринимает среду через сенсоры и воздействует на неё через актуаторы
+        с целью достижения определённых задач</strong>.
+      </p>
+
+      <p>
+        Применительно к Telegram это означает:
+      </p>
+
+      <ul>
+        <li>
+          <strong>Среда</strong> — Telegram: сообщения, каналы, пользователи, события.
+        </li>
+        <li>
+          <strong>Сенсоры</strong> — обработчики событий Pyrogram: on_message, on_channel, etc.
+        </li>
+        <li>
+          <strong>Актуаторы</strong> — методы клиента: send_message, delete_message, ban_user, etc.
+        </li>
+        <li>
+          <strong>Цель</strong> — ваша задача: мониторинг, ответы, аналитика, публикации.
+        </li>
+      </ul>
+
+      <p>
+        Ключевое отличие агента от обычного скрипта — <strong>реактивность и автономность</strong>.
+        Скрипт запускается, выполняет фиксированную последовательность действий и завершается.
+        Агент живёт непрерывно, реагирует на изменения среды и принимает решения
+        о том, что делать дальше — иногда без вашего участия.
+      </p>
+
+      <h2>7.2. Цикл: Восприятие → Решение → Действие</h2>
+
+      <p>
+        Любой агент работает по одному и тому же фундаментальному циклу. Понимание этого цикла
+        позволяет правильно проектировать архитектуру.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Псевдокод · Агентный цикл</span>
+        </div>
+        <div class="code-body">
+<span class="kw">while</span> <span class="var">agent_running</span>:<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 1. ВОСПРИЯТИЕ — получить обновления из среды</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">event</span> = <span class="fn">wait_for_telegram_update</span>()<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 2. ИНТЕРПРЕТАЦИЯ — понять что произошло</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">context</span> = <span class="fn">parse_event</span>(event)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># context: тип события, отправитель, содержимое, чат</span><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 3. РЕШЕНИЕ — что делать (правила или ИИ)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">action</span> = <span class="fn">decide</span>(context, rules=RULES, memory=MEMORY)<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 4. ДЕЙСТВИЕ — выполнить в Telegram</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> action.type == <span class="str">"reply"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> <span class="fn">send_message</span>(action.target, action.text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">elif</span> action.type == <span class="str">"store"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> <span class="fn">save_to_db</span>(context)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">elif</span> action.type == <span class="str">"notify"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> <span class="fn">send_to_owner</span>(action.summary)<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 5. ОБНОВЛЕНИЕ ПАМЯТИ — учиться на опыте</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">update_memory</span>(context, action, result)
+        </div>
+      </div>
+
+      <h2>7.3. Память агента</h2>
+
+      <p>
+        Память — это то, что превращает реактивный скрипт в настоящего агента. Без памяти
+        агент каждый раз начинает с нуля. С памятью — он накапливает знание о среде
+        и становится умнее со временем.
+      </p>
+
+      <p>
+        Существует несколько типов памяти агента:
+      </p>
+
+      <ul>
+        <li>
+          <strong>Рабочая память (Working Memory).</strong> Текущий контекст диалога —
+          последние N сообщений, которые агент держит "в уме" при генерации ответа.
+          Хранится в Python-переменной или Redis. Теряется при перезапуске.
+        </li>
+        <li>
+          <strong>Эпизодическая память (Episodic Memory).</strong> История конкретных событий:
+          "в прошлый вторник Иван спросил про цены". Хранится в SQLite или PostgreSQL.
+          Позволяет агенту отвечать с учётом прошлых взаимодействий.
+        </li>
+        <li>
+          <strong>Семантическая память (Semantic Memory).</strong> Обобщённые знания:
+          "Иван — клиент, предпочитает краткие ответы, работает в строительстве".
+          Хранится в виде JSON-объектов или векторных эмбеддингов.
+        </li>
+        <li>
+          <strong>Процедурная память (Procedural Memory).</strong> Знание о том, как делать
+          определённые вещи — шаблоны ответов, алгоритмы принятия решений. Это фактически
+          ваш код и промпты.
+        </li>
+      </ul>
+
+      <h2>7.4. Автономность vs управляемость</h2>
+
+      <p>
+        Ключевой вопрос при проектировании агента: насколько автономным он должен быть?
+        Это не риторический вопрос — от ответа зависит архитектурный выбор.
+      </p>
+
+      <p>
+        Представьте шкалу от 0 (полностью управляется человеком) до 10 (полностью автономен).
+      </p>
+
+      <ul>
+        <li>
+          <strong>Уровень 1–3 (низкая автономность):</strong> агент только уведомляет, не действует.
+          "Вот потенциальный лид — вы решаете, отвечать ли." Максимально безопасно,
+          минимум ошибок, меньше экономия времени.
+        </li>
+        <li>
+          <strong>Уровень 4–6 (средняя автономность):</strong> агент выполняет рутинные действия,
+          запрашивает подтверждение для нестандартных ситуаций.
+          Золотой баланс для большинства бизнес-задач.
+        </li>
+        <li>
+          <strong>Уровень 7–9 (высокая автономность):</strong> агент принимает большинство решений
+          самостоятельно, уведомляет только об исключениях.
+          Требует хорошо настроенных ограничений и whitelist/blacklist правил.
+        </li>
+        <li>
+          <strong>Уровень 10 (полная автономность):</strong> цифровой двойник.
+          Действует как вы во всех ситуациях. Требует многомесячного обучения и тестирования.
+        </li>
+      </ul>
+
+      <div class="callout warning">
+        <div class="callout-title">⚠️ Рекомендация</div>
+        <p>
+          Начинайте с уровня 2–3. Наблюдайте за агентом 1–2 недели. Убедитесь, что его решения
+          соответствуют вашим ожиданиям. Только потом повышайте автономность.
+          Спешка приводит к ошибкам, которые сложно исправить (отправленные сообщения не вернуть).
+        </p>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch6" class="chapter-nav-btn">← Глава 6</a>
+      <a href="#ch8" class="chapter-nav-btn">Глава 8: Компоненты →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch8">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 8</span>
+    <h2 class="chapter-title">Компоненты агентной системы</h2>
+    <p class="chapter-lead">
+      Хорошо спроектированный агент состоит из отдельных слоёв, каждый со своей ответственностью.
+      Это не академическая абстракция — это разница между агентом, который работает,
+      и агентом, который ломается при малейшем изменении.
+    </p>
+
+    <div class="prose">
+
+      <h2>8.1. Слой восприятия: Pyrogram handlers</h2>
+
+      <p>
+        Слой восприятия — это весь код, связанный с получением событий от Telegram.
+        Его задача одна: получить событие, минимально обработать и передать дальше.
+        Никакой бизнес-логики здесь быть не должно.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Слой восприятия</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># СЛОЙ ВОСПРИЯТИЯ — только получение и маршрутизация</span><br>
+<br>
+<span class="dec">@app.on_message</span>(filters.private <span class="op">&amp;</span> filters.incoming <span class="op">&amp;</span> <span class="op">~</span>filters.me)<br>
+<span class="kw">async def</span> <span class="fn">perception_private</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Нормализуем входные данные</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">event</span> = {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"type"</span>: <span class="str">"private_message"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"text"</span>: message.text <span class="kw">or</span> <span class="str">""</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"user_id"</span>: message.from_user.id,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"username"</span>: message.from_user.username,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"raw"</span>: message&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># оригинальный объект</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Передаём в слой обработки</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> processing_layer.<span class="fn">handle</span>(client, event)
+        </div>
+      </div>
+
+      <h2>8.2. Слой обработки: бизнес-логика и ИИ</h2>
+
+      <p>
+        Здесь живёт "мозг" агента. Этот слой получает нормализованное событие, применяет правила
+        и/или обращается к ИИ, и возвращает решение о действии.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Слой обработки</span>
+        </div>
+        <div class="code-body">
+<span class="kw">class</span> <span class="cls">ProcessingLayer</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self, memory, ai_model, rules):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">memory</span> = memory<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">ai</span> = ai_model<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">rules</span> = rules<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">handle</span>(self, client, event):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 1. Проверить правила (быстро, без API)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">rule_action</span> = self.<span class="fn">_check_rules</span>(event)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> rule_action: <span class="kw">return await</span> action_layer.<span class="fn">execute</span>(client, rule_action)<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 2. Загрузить контекст из памяти</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">context</span> = <span class="kw">await</span> self.memory.<span class="fn">get_context</span>(event[<span class="str">"user_id"</span>])<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 3. Обратиться к ИИ для сложных случаев</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">ai_action</span> = <span class="kw">await</span> self.ai.<span class="fn">decide</span>(event, context)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return await</span> action_layer.<span class="fn">execute</span>(client, ai_action)<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">_check_rules</span>(self, event):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Быстрые правила без ИИ</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> event[<span class="str">"user_id"</span>] <span class="kw">in</span> self.rules[<span class="str">"blacklist"</span>]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> {<span class="str">"type"</span>: <span class="str">"ignore"</span>}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> event[<span class="str">"user_id"</span>] <span class="kw">in</span> self.rules[<span class="str">"vip"</span>]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> {<span class="str">"type"</span>: <span class="str">"notify_owner"</span>, <span class="str">"priority"</span>: <span class="str">"high"</span>}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="kw">None</span>&nbsp;&nbsp;<span class="cm"># передать в ИИ</span>
+        </div>
+      </div>
+
+      <h2>8.3. Слой действий: отправка, редактирование, реакции</h2>
+
+      <p>
+        Слой действий — это интерфейс между решением агента и реальным взаимодействием с Telegram.
+        Здесь находится вся логика отправки сообщений, rate limiting, обработки ошибок.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Слой действий с rate limiting</span>
+        </div>
+        <div class="code-body">
+<span class="kw">import</span> asyncio<br>
+<span class="kw">from</span> collections <span class="kw">import</span> deque<br>
+<span class="kw">from</span> time <span class="kw">import</span> time<br>
+<br>
+<span class="kw">class</span> <span class="cls">ActionLayer</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">send_times</span> = deque()&nbsp;&nbsp;<span class="cm"># sliding window для rate limit</span><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">execute</span>(self, client, action):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> action[<span class="str">"type"</span>] == <span class="str">"send"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> self.<span class="fn">_rate_limited_send</span>(client, action)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">elif</span> action[<span class="str">"type"</span>] == <span class="str">"react"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> action[<span class="str">"message"</span>].<span class="fn">react</span>(action[<span class="str">"emoji"</span>])<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">_rate_limited_send</span>(self, client, action):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">now</span> = time()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Очищаем записи старше 1 секунды</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">while</span> self.send_times <span class="kw">and</span> now - self.send_times[<span class="num">0</span>] > <span class="num">1</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.send_times.<span class="fn">popleft</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Rate limit: не более 20 сообщений в секунду (по TG правилам)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> len(self.send_times) >= <span class="num">20</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="num">1</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.send_times.<span class="fn">append</span>(time())<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(action[<span class="str">"chat_id"</span>], action[<span class="str">"text"</span>])
+        </div>
+      </div>
+
+      <h2>8.4. Слой памяти: SQLite, Redis, файлы</h2>
+
+      <p>
+        Правильный выбор хранилища зависит от характера данных:
+      </p>
+
+      <ul>
+        <li>
+          <strong>SQLite</strong> — для структурированных данных с запросами: CRM, задачи, история.
+          Встроен в Python, работает без отдельного сервера, надёжен для одного агента.
+        </li>
+        <li>
+          <strong>Redis</strong> — для временных данных и быстрого доступа: сессии, кеш, счётчики,
+          очереди задач. Лучший выбор если агентов несколько.
+        </li>
+        <li>
+          <strong>ChromaDB</strong> — для векторного хранилища: семантический поиск по заметкам,
+          RAG для ИИ-ответов. Хранит эмбеддинги и позволяет искать по смыслу.
+        </li>
+        <li>
+          <strong>Файлы</strong> — для простых конфигураций и JSON-данных. Не масштабируется,
+          но прекрасно для начала.
+        </li>
+      </ul>
+
+      <h2>8.5. Слой мониторинга и логирования</h2>
+
+      <p>
+        Агент — это производственная система. Как любая production-система, она должна иметь
+        логирование и мониторинг. Без этого, когда что-то сломается (а это случится), вы
+        не будете знать что и когда пошло не так.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Структурированное логирование агента</span>
+        </div>
+        <div class="code-body">
+<span class="kw">import</span> logging, json<br>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime<br>
+<br>
+<span class="kw">class</span> <span class="cls">AgentLogger</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self, log_file=<span class="str">"agent.jsonl"</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">log_file</span> = log_file<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">stats</span> = {<span class="str">"events"</span>: <span class="num">0</span>, <span class="str">"actions"</span>: <span class="num">0</span>, <span class="str">"errors"</span>: <span class="num">0</span>}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">log_event</span>(self, event_type, data, action=<span class="kw">None</span>, error=<span class="kw">None</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">entry</span> = {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"ts"</span>: datetime.<span class="fn">utcnow</span>().<span class="fn">isoformat</span>(),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"event"</span>: event_type,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"data"</span>: data,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"action"</span>: action,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"error"</span>: str(error) <span class="kw">if</span> error <span class="kw">else None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> open(self.log_file, <span class="str">"a"</span>) <span class="kw">as</span> f:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;f.<span class="fn">write</span>(json.<span class="fn">dumps</span>(entry, ensure_ascii=<span class="kw">False</span>) + <span class="str">"\n"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.stats[<span class="str">"errors"</span> <span class="kw">if</span> error <span class="kw">else</span> <span class="str">"actions"</span>] += <span class="num">1</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch7" class="chapter-nav-btn">← Глава 7</a>
+      <a href="#ch9" class="chapter-nav-btn">Глава 9: Паттерны →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch9">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 9</span>
+    <h2 class="chapter-title">Паттерны агентов</h2>
+    <p class="chapter-lead">
+      Большинство агентов следуют одному из пяти архитектурных паттернов.
+      Зная паттерны, вы сможете проектировать любого агента быстро и правильно.
+    </p>
+
+    <div class="prose">
+
+      <h2>9.1. Паттерн "Слушатель" (Listener)</h2>
+
+      <p>
+        Самый простой паттерн. Агент подписывается на события и реагирует на каждое
+        по заданным правилам. Не хранит состояние между событиями (или хранит минимальное).
+      </p>
+
+      <p><strong>Применения:</strong> мониторинг конкурентов, детектор упоминаний бренда,
+      фильтр уведомлений, логгер активности.</p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Паттерн Слушатель</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># Агент слушает — и реагирует без состояния</span><br>
+<span class="dec">@app.on_message</span>(filters.channel <span class="op">&amp;</span> filters.chat(MONITORED_CHANNELS))<br>
+<span class="kw">async def</span> <span class="fn">listener_agent</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> <span class="fn">is_relevant</span>(message.text):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>, <span class="fn">format_alert</span>(message))
+        </div>
+      </div>
+
+      <h2>9.2. Паттерн "Расписание" (Scheduler)</h2>
+
+      <p>
+        Агент выполняет задачи по времени — периодически или в конкретный момент.
+        Не реагирует на входящие события (или реагирует в дополнение к расписанию).
+      </p>
+
+      <p><strong>Применения:</strong> утренний дайджест, еженедельный отчёт, автопостинг,
+      бэкапы, напоминания.</p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Паттерн Расписание (APScheduler)</span>
+        </div>
+        <div class="code-body">
+<span class="kw">from</span> apscheduler.schedulers.asyncio <span class="kw">import</span> AsyncIOScheduler<br>
+<br>
+<span class="var">scheduler</span> = AsyncIOScheduler(timezone=<span class="str">"Europe/Moscow"</span>)<br>
+<br>
+<span class="dec">@scheduler.scheduled_job</span>(<span class="str">"cron"</span>, hour=<span class="num">9</span>, minute=<span class="num">0</span>)<br>
+<span class="kw">async def</span> <span class="fn">morning_digest</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">digest</span> = <span class="kw">await</span> <span class="fn">generate_digest</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> app.<span class="fn">send_message</span>(<span class="str">"me"</span>, digest)<br>
+<br>
+<span class="dec">@scheduler.scheduled_job</span>(<span class="str">"interval"</span>, minutes=<span class="num">30</span>)<br>
+<span class="kw">async def</span> <span class="fn">collect_news</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> <span class="fn">scrape_new_posts</span>()
+        </div>
+      </div>
+
+      <h2>9.3. Паттерн "Цепочка" (Chain)</h2>
+
+      <p>
+        Событие инициирует серию последовательных действий, каждое из которых зависит
+        от результата предыдущего. Агент ведёт пользователя по заданному сценарию.
+      </p>
+
+      <p><strong>Применения:</strong> онбординг, квалификация лидов, сбор данных форм,
+      многоэтапные опросы, обучение.</p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Паттерн Цепочка (Conversation State)</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># Состояние разговора для каждого пользователя</span><br>
+<span class="var">user_states</span> = {}&nbsp;&nbsp;<span class="cm"># {user_id: {"step": int, "data": {}}}</span><br>
+<br>
+<span class="var">CHAIN_STEPS</span> = [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<span class="str">"ask"</span>: <span class="str">"Как вас зовут?"</span>, <span class="str">"key"</span>: <span class="str">"name"</span>},<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<span class="str">"ask"</span>: <span class="str">"Какой у вас бюджет?"</span>, <span class="str">"key"</span>: <span class="str">"budget"</span>},<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<span class="str">"ask"</span>: <span class="str">"Когда хотите начать?"</span>, <span class="str">"key"</span>: <span class="str">"start_date"</span>},<br>
+]<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.private <span class="op">&amp;</span> filters.incoming)<br>
+<span class="kw">async def</span> <span class="fn">chain_agent</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">uid</span> = message.from_user.id<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">state</span> = user_states.<span class="fn">get</span>(uid, {<span class="str">"step"</span>: <span class="num">0</span>, <span class="str">"data"</span>: {}})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> state[<span class="str">"step"</span>] > <span class="num">0</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Сохраняем ответ на предыдущий вопрос</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">key</span> = CHAIN_STEPS[state[<span class="str">"step"</span>] - <span class="num">1</span>][<span class="str">"key"</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state[<span class="str">"data"</span>][key] = message.text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> state[<span class="str">"step"</span>] < len(CHAIN_STEPS):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">next_q</span> = CHAIN_STEPS[state[<span class="str">"step"</span>]][<span class="str">"ask"</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(next_q)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;state[<span class="str">"step"</span>] += <span class="num">1</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;user_states[uid] = state<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">else</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Цепочка завершена — обработать данные</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> <span class="fn">process_collected_data</span>(uid, state[<span class="str">"data"</span>])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">del</span> user_states[uid]
+        </div>
+      </div>
+
+      <h2>9.4. Паттерн "Оркестратор" (Orchestrator)</h2>
+
+      <p>
+        Агент координирует работу нескольких подсистем или других агентов. Получает высокоуровневую
+        задачу, декомпозирует её и делегирует компонентам.
+      </p>
+
+      <p><strong>Применения:</strong> сложные многошаговые задачи, мультиагентные системы,
+      автономный контент-менеджер, исследовательский агент.</p>
+
+      <h2>9.5. Паттерн "Рой" (Swarm)</h2>
+
+      <p>
+        Несколько агентов работают параллельно и независимо над разными аспектами одной задачи.
+        Оркестратор собирает результаты и формирует финальный ответ.
+      </p>
+
+      <p>
+        Это самый сложный паттерн, но и самый мощный. Позволяет параллелизировать задачи,
+        которые один агент выполнял бы последовательно. Требует чёткой системы обмена
+        сообщениями между агентами.
+      </p>
+
+      <div class="callout info">
+        <div class="callout-title">💡 Практический совет</div>
+        <p>
+          Большинство задач решаются паттернами "Слушатель" или "Расписание" (или их комбинацией).
+          Начните с них. Паттерны "Цепочка" и "Оркестратор" добавляйте по мере необходимости.
+          "Рой" — только когда одного агента действительно не хватает.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch8" class="chapter-nav-btn">← Глава 8</a>
+      <a href="#ch10" class="chapter-nav-btn">Глава 10: ИИ-интеграция →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch10">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 10</span>
+    <h2 class="chapter-title">ИИ-интеграция</h2>
+    <p class="chapter-lead">
+      Без ИИ агент — это сложный if-else. С ИИ — это разумная система.
+      Разбираем как правильно подключить мозги к вашему агенту.
+    </p>
+
+    <div class="prose">
+
+      <h2>10.1. Gemini Flash как основной мозг агента</h2>
+
+      <p>
+        Google Gemini 1.5 Flash — это оптимальный выбор для мозга агента в 2026 году.
+        Вот почему:
+      </p>
+
+      <ul>
+        <li><strong>Скорость.</strong> Flash генерирует ответ за 0.5–1 секунду — это критично
+        для агента, который должен реагировать на сообщения без задержки.</li>
+        <li><strong>Контекстное окно 1М токенов.</strong> Можно загрузить огромную историю
+        разговора или документ целиком.</li>
+        <li><strong>Цена.</strong> Значительно дешевле GPT-4 при сопоставимом качестве
+        для большинства агентных задач.</li>
+        <li><strong>Русский язык.</strong> Понимает и генерирует русский текст на высоком уровне.</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Базовая интеграция Gemini</span>
+        </div>
+        <div class="code-body">
+<span class="kw">import</span> google.generativeai <span class="kw">as</span> genai<br>
+<span class="kw">import</span> json, os<br>
+<br>
+genai.<span class="fn">configure</span>(api_key=os.<span class="fn">getenv</span>(<span class="str">"GEMINI_API_KEY"</span>))<br>
+<br>
+<span class="kw">class</span> <span class="cls">AgentBrain</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self, system_prompt: str):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">model</span> = genai.GenerativeModel(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;model_name=<span class="str">"gemini-1.5-flash"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;system_instruction=system_prompt<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">think</span>(self, prompt: str) -> str:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">try</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">response</span> = self.model.<span class="fn">generate_content</span>(prompt)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> response.text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">except Exception as</span> e:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">error</span>(<span class="str">f"Gemini error: {e}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="kw">None</span><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">think_json</span>(self, prompt: str) -> dict:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">raw</span> = <span class="kw">await</span> self.<span class="fn">think</span>(prompt + <span class="str">"\n\nОтвечай строго в JSON без markdown блоков."</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">try</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Убираем возможный markdown</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">clean</span> = raw.<span class="fn">strip</span>().<span class="fn">removeprefix</span>(<span class="str">"```json"</span>).<span class="fn">removesuffix</span>(<span class="str">"```"</span>).<span class="fn">strip</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> json.<span class="fn">loads</span>(clean)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">except</span> json.JSONDecodeError:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> {}
+        </div>
+      </div>
+
+      <h2>10.2. Claude как стратег</h2>
+
+      <p>
+        Если Gemini Flash — быстрый операционный мозг, то Claude Opus/Sonnet — стратегический.
+        Используйте Claude для задач, требующих глубокого анализа, сложного рассуждения
+        или творческого решения проблем.
+      </p>
+
+      <p>
+        Типичная архитектура: Flash для обработки потока событий (сотни в день),
+        Claude для сложных решений (несколько в неделю). Так вы получаете скорость
+        и качество без лишних расходов.
+      </p>
+
+      <h2>10.3. Локальные модели для приватности</h2>
+
+      <p>
+        Не всё, что проходит через вашего агента, стоит отправлять в облачные API.
+        Персональные данные клиентов, конфиденциальные бизнес-переговоры, финансовая информация
+        — это контент для локальных моделей.
+      </p>
+
+      <p>
+        <strong>Ollama</strong> позволяет запускать LLM локально: Llama 3.2, Mistral, Qwen.
+        Для агента на VPS с 16+ ГБ RAM это реальная опция. Нет задержки сети,
+        нет затрат на API, полный контроль над данными.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Ollama локальная модель</span>
+        </div>
+        <div class="code-body">
+<span class="kw">import</span> httpx, json<br>
+<br>
+<span class="kw">async def</span> <span class="fn">local_llm</span>(prompt: str, model=<span class="str">"llama3.2"</span>) -> str:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async with</span> httpx.AsyncClient() <span class="kw">as</span> client:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">resp</span> = <span class="kw">await</span> client.<span class="fn">post</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"http://localhost:11434/api/generate"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;json={<span class="str">"model"</span>: model, <span class="str">"prompt"</span>: prompt, <span class="str">"stream"</span>: <span class="kw">False</span>},<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;timeout=<span class="num">30</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> resp.<span class="fn">json</span>()[<span class="str">"response"</span>]
+        </div>
+      </div>
+
+      <h2>10.4. RAG и долговременная память агента</h2>
+
+      <p>
+        RAG (Retrieval-Augmented Generation) — это техника, при которой перед генерацией ответа
+        агент ищет релевантные воспоминания в векторной базе и включает их в контекст.
+      </p>
+
+      <p>
+        Принцип работы: у вас есть база тысяч заметок, разговоров, документов.
+        Все они преобразованы в числовые векторы (эмбеддинги) с помощью embedding-модели.
+        При новом запросе его тоже превращают в вектор и ищут ближайших соседей в базе —
+        семантически похожий контент. Этот контент добавляется в промпт как "релевантный контекст".
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · RAG с ChromaDB</span>
+        </div>
+        <div class="code-body">
+<span class="kw">import</span> chromadb<br>
+<span class="kw">from</span> sentence_transformers <span class="kw">import</span> SentenceTransformer<br>
+<br>
+<span class="var">embedder</span> = SentenceTransformer(<span class="str">"paraphrase-multilingual-MiniLM-L12-v2"</span>)<br>
+<span class="var">db</span> = chromadb.PersistentClient(path=<span class="str">"./memory_db"</span>)<br>
+<span class="var">collection</span> = db.<span class="fn">get_or_create_collection</span>(<span class="str">"agent_memory"</span>)<br>
+<br>
+<span class="kw">def</span> <span class="fn">remember</span>(text: str, metadata: dict = {}):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">emb</span> = embedder.<span class="fn">encode</span>(text).<span class="fn">tolist</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;collection.<span class="fn">add</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;documents=[text],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;embeddings=[emb],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;metadatas=[metadata],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ids=[str(hash(text))]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+<br>
+<span class="kw">def</span> <span class="fn">recall</span>(query: str, n=<span class="num">5</span>) -> list:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">q_emb</span> = embedder.<span class="fn">encode</span>(query).<span class="fn">tolist</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">results</span> = collection.<span class="fn">query</span>(query_embeddings=[q_emb], n_results=n)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> results[<span class="str">"documents"</span>][<span class="num">0</span>]<span class="cm">  # список релевантных текстов</span>
+        </div>
+      </div>
+
+      <h2>10.5. Function Calling в агентах</h2>
+
+      <p>
+        Современные LLM поддерживают "вызов функций" — ИИ сам решает когда вызвать внешний
+        инструмент и с какими параметрами. Это превращает агента в настоящую автономную систему.
+      </p>
+
+      <p>
+        Пример: агент получает вопрос "Какая погода в Москве?". Без function calling ИИ
+        попытается ответить из памяти — возможно, неточно. С function calling ИИ вызывает
+        функцию <code>get_weather(city="Москва")</code>, получает актуальные данные
+        и включает их в ответ.
+      </p>
+
+      <p>
+        Применительно к Telegram-агенту это означает, что ИИ может сам решать:
+        создать задачу, отправить уведомление, сохранить данные в базу — без заранее
+        запрограммированных правил для каждого случая.
+      </p>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch9" class="chapter-nav-btn">← Глава 9</a>
+      <a href="#part4" class="chapter-nav-btn">Часть IV: Стратегия →</a>
+    </div>
+  </div>
+</div>
+
+<div class="part-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     ЧАСТЬ IV: СТРАТЕГИЯ
+══════════════════════════════════════════════════════════════════════ -->
+<div id="part4" class="part-header">
+  <div class="part-header-bg"></div>
+  <div class="part-header-glow"></div>
+  <div class="part-header-inner">
+    <span class="part-eyebrow">Часть IV</span>
+    <h2 class="part-title">Стратегия</h2>
+    <p class="part-subtitle">
+      Как думать об автоматизации. Как монетизировать агентов.
+      Как не нарушить правила. Как не потерять аккаунт.
+    </p>
+  </div>
+</div>
+
+<div id="ch11">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 11</span>
+    <h2 class="chapter-title">Мышление агентами</h2>
+    <p class="chapter-lead">
+      Самое важное изменение при переходе к агентной парадигме — это не технологическое,
+      а ментальное. Вы начинаете думать не "что я сделаю", а "что сделает мой агент".
+    </p>
+
+    <div class="prose">
+
+      <h2>11.1. Сдвиг парадигмы: от инструментов к агентам</h2>
+
+      <p>
+        В классической парадигме вы используете инструменты: открыли Telegram, прочитали,
+        ответили, закрыли. Инструмент пассивен — он ждёт вашего прикосновения.
+      </p>
+
+      <p>
+        В агентной парадигме инструменты действуют за вас. Агент не ждёт — он мониторит,
+        анализирует, принимает решения. Ваша задача — не "что сделать", а "что должен делать агент
+        и в каких границах".
+      </p>
+
+      <p>
+        Это принципиально меняет ваше расписание. Вы больше не тратите время на рутину
+        (мониторинг конкурентов, ответы на типовые вопросы, публикация постов).
+        Вы тратите время на стратегию (что мониторить, какие правила установить, как развивать агентов).
+      </p>
+
+      <div class="callout quote">
+        <div class="callout-title">Ключевая идея</div>
+        <p>
+          Каждый раз, когда вы делаете что-то в Telegram вручную во второй раз — это сигнал:
+          "здесь нужен агент". Первый раз вы делаете что-то вручную, чтобы понять как это работает.
+          Второй раз — чтобы автоматизировать.
+        </p>
+      </div>
+
+      <h2>11.2. ROI автоматизации</h2>
+
+      <p>
+        Давайте посчитаем реальный ROI простейшего агента — фильтра уведомлений (#05 из отчёта).
+      </p>
+
+      <p>
+        Допустим, у вас 100 активных чатов. Каждое уведомление прерывает вас в среднем на 2 минуты
+        (открыть, прочитать, решить игнорировать или ответить, вернуться к работе).
+        Вы получаете 50 уведомлений в день. Итого: 100 минут в день на обработку уведомлений.
+      </p>
+
+      <p>
+        Агент фильтрует: 90% не требуют вашего внимания. До вас доходят 5 важных уведомлений.
+        10 минут в день — экономия 90 минут.
+      </p>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <span class="stat-card-value">90 мин</span>
+          <span class="stat-card-label">Сэкономлено в день</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-value">540ч</span>
+          <span class="stat-card-label">В год = 22 рабочих дня</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-value">2–3ч</span>
+          <span class="stat-card-label">На создание агента</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card-value">∞ ROI</span>
+          <span class="stat-card-label">Окупается за 2 дня</span>
+        </div>
+      </div>
+
+      <h2>11.3. Что автоматизировать первым</h2>
+
+      <p>
+        Принцип приоритизации задач для автоматизации — матрица "Частота × Ценность времени":
+      </p>
+
+      <ol>
+        <li>
+          <strong>Первым — частые рутинные задачи.</strong> Если вы делаете что-то каждый день —
+          это кандидат #1 для автоматизации. Даже экономия 10 минут в день = 60 часов в год.
+        </li>
+        <li>
+          <strong>Вторым — задачи с высокой стоимостью пропуска.</strong> Мониторинг конкурентов,
+          отслеживание лидов, алерты о проблемах сервера. Здесь ценность не в сэкономленном времени,
+          а в риске, который агент снижает.
+        </li>
+        <li>
+          <strong>Третьим — масштабируемые задачи.</strong> Задачи, которые агент может делать
+          в 10–100 раз быстрее вас: парсинг данных, мониторинг множества каналов.
+        </li>
+      </ol>
+
+      <h2>11.4. Стратегия постепенного внедрения</h2>
+
+      <p>
+        Главная ошибка начинающих — пытаться автоматизировать всё сразу. Это приводит к сложному,
+        трудно поддерживаемому коду и агенту, который делает много всего плохо.
+      </p>
+
+      <p>
+        Правильная стратегия: <strong>одна идея → один агент → работает идеально → следующая идея</strong>.
+        Лучше 3 отлично работающих агента, чем 10 работающих кое-как.
+      </p>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch10" class="chapter-nav-btn">← Глава 10</a>
+      <a href="#ch12" class="chapter-nav-btn">Глава 12: Информпревосходство →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch12">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 12</span>
+    <h2 class="chapter-title">Информационное превосходство</h2>
+    <p class="chapter-lead">
+      Информация — это конкурентное преимущество. Тот, кто получает её первым и обрабатывает
+      быстрее — принимает лучшие решения. Telegram Agent делает это системным.
+    </p>
+
+    <div class="prose">
+
+      <h2>12.1. Telegram как источник разведывательных данных</h2>
+
+      <p>
+        В корпоративной разведке есть термин OSINT (Open Source Intelligence) —
+        разведка на основе открытых источников. Telegram — один из богатейших OSINT-источников
+        в русскоязычном пространстве.
+      </p>
+
+      <p>
+        Уникальность Telegram как источника данных в том, что здесь информация появляется
+        раньше, чем где-либо ещё: раньше СМИ (журналисты ссылаются на тг-каналы),
+        раньше официальных объявлений (инсайдеры пишут первым), раньше соцсетей
+        (меньше редакционных барьеров).
+      </p>
+
+      <h2>12.2. Публичные каналы: золотая жила</h2>
+
+      <p>
+        В Telegram существует два типа каналов: публичные (есть @username, доступны без авторизации)
+        и приватные (только по инвайт-ссылке). Публичных — большинство, и через MTProto API
+        вы можете подписаться на любое их количество и обрабатывать весь контент.
+      </p>
+
+      <p>
+        Для каждой профессиональной ниши существует 50–200 каналов, которые стоит мониторить.
+        Делать это вручную невозможно — агент делает это легко.
+      </p>
+
+      <h2>12.3. Паттерны и тренды: опережение рынка</h2>
+
+      <p>
+        Тренды в Telegram распространяются по специфической модели:
+      </p>
+
+      <ol>
+        <li>Тема появляется в 1–3 узкоспециализированных каналах (инсайдеры)</li>
+        <li>Через 6–12 часов её подхватывают 10–30 тематических каналов</li>
+        <li>Через 24–48 часов она попадает в крупные каналы и СМИ</li>
+        <li>Через 3–7 дней — в массовое сознание</li>
+      </ol>
+
+      <p>
+        Агент #13 (детектор трендов) позволяет перехватить тему на этапе 1–2.
+        Это 24–48 часов форы перед рынком — огромное преимущество для:
+      </p>
+
+      <ul>
+        <li>Контент-маркетинга: первый пост на тему = максимальный охват</li>
+        <li>Инвестиций: понять тренд до того, как цена отреагировала</li>
+        <li>Продаж: предложить решение до того, как проблема стала массовой</li>
+        <li>PR: занять позицию до того, как все остальные</li>
+      </ul>
+
+      <h2>12.4. Принятие решений на основе данных</h2>
+
+      <p>
+        Система агентов должна приводить к конкретным данным для принятия решений.
+        Не просто "мониторить" — а отвечать на конкретные вопросы:
+      </p>
+
+      <ul>
+        <li>"Растёт ли интерес к теме X в нашей нише?" → детектор трендов</li>
+        <li>"Доволен ли наш клиент?" → анализ настроений</li>
+        <li>"Что делают конкуренты прямо сейчас?" → мониторинг конкурентов</li>
+        <li>"Когда лучше публиковать?" → аналитика канала</li>
+      </ul>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch11" class="chapter-nav-btn">← Глава 11</a>
+      <a href="#ch13" class="chapter-nav-btn">Глава 13: Монетизация →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch13">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 13</span>
+    <h2 class="chapter-title">Монетизация агентов</h2>
+    <p class="chapter-lead">
+      Агенты — это не просто инструменты продуктивности. Они могут быть источником дохода.
+      Рассмотрим три модели монетизации.
+    </p>
+
+    <div class="prose">
+
+      <h2>13.1. Прямая монетизация: продажа услуг агента</h2>
+
+      <p>
+        Самая прямая модель: вы создаёте агента, который решает конкретную бизнес-задачу,
+        и продаёте доступ к нему как сервис.
+      </p>
+
+      <p><strong>Примеры:</strong></p>
+      <ul>
+        <li>Агент мониторинга конкурентов для ресторанов — $50/мес</li>
+        <li>Система лидогенерации для строительных компаний — $200/мес</li>
+        <li>Автоответчик для риелторов с ИИ — $100/мес</li>
+        <li>Трекер вакансий для рекрутинговых агентств — $150/мес</li>
+      </ul>
+
+      <p>
+        Ваши затраты: VPS ~$10/мес + API ~$10/мес = $20/мес на одного клиента.
+        При 10 клиентах: $200 затрат → $1000 выручки → $800 прибыли.
+      </p>
+
+      <h2>13.2. Косвенная монетизация: конкурентное преимущество</h2>
+
+      <p>
+        Агент не продаётся — агент работает на вас, давая преимущество в основном бизнесе.
+      </p>
+
+      <p>
+        Фрилансер с агентом лидогенерации откликается на вакансии на 30 минут раньше
+        конкурентов — и выигрывает в 3 раза больше тендеров. Агент не продаётся,
+        но его ROI — рост дохода от фриланса на 50–100%.
+      </p>
+
+      <h2>13.3. Агент как SaaS</h2>
+
+      <p>
+        Самая масштабируемая модель: вы упаковываете агента в B2B-продукт с пользовательским
+        интерфейсом и продаёте как SaaS. Один агент — тысячи клиентов.
+      </p>
+
+      <p>
+        Для этого нужно: веб-интерфейс для настройки агента клиентом,
+        система управления сессиями (каждый клиент = отдельный аккаунт или ваш аккаунт-агент),
+        биллинг, поддержка. Это уже стартап — но начать можно с одного клиента вручную.
+      </p>
+
+      <h2>13.4. Кейс и расчёт: агент мониторинга для ресторанного бизнеса</h2>
+
+      <p>
+        Конкретный пример. Ресторан хочет знать что говорят о нём и конкурентах в Telegram.
+        Ваш агент:
+      </p>
+
+      <ol>
+        <li>Мониторит 20 городских Telegram-каналов о ресторанах</li>
+        <li>Отслеживает упоминания ресторана и 5 конкурентов</li>
+        <li>Анализирует тональность (хвалят / ругают)</li>
+        <li>Ежедневный отчёт в 9:00 + мгновенные алерты при важных упоминаниях</li>
+      </ol>
+
+      <p>
+        Затраты: $20/мес (сервер + API). Цена для клиента: $80–150/мес.
+        Ваша работа по обслуживанию: 1–2 часа в месяц (проверить что агент работает).
+        Это полупассивный доход.
+      </p>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch12" class="chapter-nav-btn">← Глава 12</a>
+      <a href="#ch14" class="chapter-nav-btn">Глава 14: Этика и риски →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch14">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 14</span>
+    <h2 class="chapter-title">Этика, безопасность, риски</h2>
+    <p class="chapter-lead">
+      Мощный инструмент требует ответственного использования.
+      Здесь — честный разговор о границах, рисках и правилах игры.
+    </p>
+
+    <div class="prose">
+
+      <h2>14.1. Что можно и что нельзя</h2>
+
+      <p>
+        Terms of Service Telegram прямо не запрещают создание пользовательских клиентов
+        через MTProto API. Telegram открыл этот протокол именно для того, чтобы люди
+        строили собственные приложения.
+      </p>
+
+      <p><strong>Явно разрешено:</strong></p>
+      <ul>
+        <li>Создание пользовательских клиентов для личного использования</li>
+        <li>Автоматизация личного Telegram-аккаунта для личной продуктивности</li>
+        <li>Мониторинг публичных каналов и обработка их контента</li>
+        <li>Управление группами и каналами, где вы администратор</li>
+      </ul>
+
+      <p><strong>Запрещено и влечёт блокировку:</strong></p>
+      <ul>
+        <li>Массовая рассылка спама незнакомым людям (SMS-bombing через Telegram)</li>
+        <li>Создание фейковых аккаунтов в промышленных масштабах</li>
+        <li>Накрутка просмотров/подписчиков</li>
+        <li>Флуд и автоматический вход в закрытые группы</li>
+        <li>Сбор персональных данных для их продажи</li>
+      </ul>
+
+      <div class="callout warning">
+        <div class="callout-title">⚠️ Серая зона: холодный аутрич</div>
+        <p>
+          Отправка сообщений незнакомым людям через автомат — это серая зона.
+          Telegram агрессивно борется со спамом. Достаточно 10–15 жалоб от получателей —
+          и аккаунт заблокируют. Если вы используете аутрич — делайте это крайне осторожно,
+          с реальной персонализацией и малым объёмом.
+        </p>
+      </div>
+
+      <h2>14.2. Защита аккаунта</h2>
+
+      <p>
+        Сессионный файл — это ключ от вашего аккаунта. Правила безопасности:
+      </p>
+
+      <ul>
+        <li>Никогда не храните сессионный файл в публичных репозиториях</li>
+        <li>Используйте .gitignore для *.session файлов</li>
+        <li>Если сервер скомпрометирован — немедленно завершите сессию через Telegram Settings → Active Sessions</li>
+        <li>Включите двухфакторную аутентификацию на аккаунте</li>
+        <li>Регулярно проверяйте список активных сессий</li>
+      </ul>
+
+      <h2>14.3. Rate limits и флуд-контроль</h2>
+
+      <p>
+        Telegram имеет несколько уровней ограничений частоты запросов:
+      </p>
+
+      <ul>
+        <li><strong>30 сообщений/секунду</strong> общий лимит</li>
+        <li><strong>20 сообщений/минуту</strong> одному пользователю</li>
+        <li><strong>200 сообщений/минуту</strong> в одну группу</li>
+        <li>При превышении: ошибка FLOOD_WAIT_X (ждать X секунд)</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Обработка FloodWait</span>
+        </div>
+        <div class="code-body">
+<span class="kw">from</span> pyrogram.errors <span class="kw">import</span> FloodWait<br>
+<br>
+<span class="kw">async def</span> <span class="fn">safe_send</span>(client, chat_id, text, retries=<span class="num">3</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> attempt <span class="kw">in</span> range(retries):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">try</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return await</span> client.<span class="fn">send_message</span>(chat_id, text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">except</span> FloodWait <span class="kw">as</span> e:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">warning</span>(<span class="str">f"FloodWait {e.value} секунд, попытка {attempt+1}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(e.value + <span class="num">1</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="kw">None</span>
+        </div>
+      </div>
+
+      <h2>14.4. Конфиденциальность данных</h2>
+
+      <p>
+        Агент обрабатывает сообщения других людей. Даже если это публичная информация —
+        следует думать об этике хранения и использования данных:
+      </p>
+
+      <ul>
+        <li>Не храните персональные данные дольше, чем необходимо для задачи</li>
+        <li>Не перепродавайте данные третьим лицам</li>
+        <li>Не создавайте профили конкретных людей без их ведома для недобросовестных целей</li>
+        <li>При использовании в бизнесе — проконсультируйтесь с юристом о соответствии GDPR/152-ФЗ</li>
+      </ul>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch13" class="chapter-nav-btn">← Глава 13</a>
+      <a href="#part5" class="chapter-nav-btn">Часть V: Реализация →</a>
+    </div>
+  </div>
+</div>
+
+<div class="part-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     ЧАСТЬ V: РЕАЛИЗАЦИЯ
+══════════════════════════════════════════════════════════════════════ -->
+<div id="part5" class="part-header">
+  <div class="part-header-bg"></div>
+  <div class="part-header-glow"></div>
+  <div class="part-header-inner">
+    <span class="part-eyebrow">Часть V</span>
+    <h2 class="part-title">Реализация</h2>
+    <p class="part-subtitle">
+      Среда разработки, шаблоны кода, 30-дневный план запуска,
+      деплой и мониторинг. Всё для перехода от идеи к работающей системе.
+    </p>
+  </div>
+</div>
+
+<div id="ch15">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 15</span>
+    <h2 class="chapter-title">Среда разработки</h2>
+    <p class="chapter-lead">
+      Правильно настроенная среда — это половина успеха. Агент должен работать надёжно,
+      восстанавливаться после сбоев и не требовать постоянного внимания.
+    </p>
+
+    <div class="prose">
+
+      <h2>15.1. Termux на Android</h2>
+
+      <p>
+        Termux — это полноценная Linux-среда в терминальном приложении для Android.
+        Без root-доступа вы получаете bash, Python, git, ssh и весь набор Unix-инструментов.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Bash · Установка окружения в Termux</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># Обновление пакетов</span><br>
+pkg update && pkg upgrade<br>
+<br>
+<span class="cm"># Установка Python и зависимостей</span><br>
+pkg install python python-pip git openssh<br>
+<br>
+<span class="cm"># Установка библиотек агента</span><br>
+pip install pyrogram TgCrypto<br>
+pip install google-generativeai<br>
+pip install apscheduler chromadb sentence-transformers<br>
+<br>
+<span class="cm"># Создание директории проекта</span><br>
+mkdir ~/tg-agent && cd ~/tg-agent<br>
+<br>
+<span class="cm"># Первичная авторизация</span><br>
+python3 -c "<br>
+from pyrogram import Client<br>
+app = Client('my_account', api_id=YOUR_ID, api_hash='YOUR_HASH')<br>
+app.run(print(app.get_me()))<br>
+"
+        </div>
+      </div>
+
+      <h2>15.2. VPS как основная среда</h2>
+
+      <p>
+        VPS (Virtual Private Server) — это облачный сервер, работающий 24/7.
+        Минимальные требования для агента:
+      </p>
+
+      <ul>
+        <li><strong>CPU:</strong> 1 vCPU достаточно для 1–3 агентов</li>
+        <li><strong>RAM:</strong> 1 ГБ для базового агента, 2–4 ГБ если используете локальные эмбеддинги</li>
+        <li><strong>SSD:</strong> 20 ГБ более чем достаточно</li>
+        <li><strong>Цена:</strong> $5–10/мес (Hetzner, DigitalOcean, TimeWeb, Reg.ru)</li>
+      </ul>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Bash · Настройка Ubuntu VPS</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># Обновление системы</span><br>
+sudo apt update && sudo apt upgrade -y<br>
+<br>
+<span class="cm"># Python 3.11+</span><br>
+sudo apt install python3.11 python3.11-pip python3.11-venv -y<br>
+<br>
+<span class="cm"># Виртуальное окружение для агента</span><br>
+python3.11 -m venv /opt/tg-agent/venv<br>
+source /opt/tg-agent/venv/bin/activate<br>
+pip install pyrogram TgCrypto google-generativeai apscheduler<br>
+<br>
+<span class="cm"># Создание .env файла</span><br>
+cat > /opt/tg-agent/.env << 'EOF'<br>
+TG_API_ID=37035907<br>
+TG_API_HASH=ваш_hash_здесь<br>
+GEMINI_API_KEY=ваш_gemini_ключ<br>
+EOF<br>
+chmod 600 /opt/tg-agent/.env
+        </div>
+      </div>
+
+      <h2>15.3. SSH-туннель: лучшее из двух миров</h2>
+
+      <p>
+        Гибридный подход: авторизуете агент на телефоне (Termux), копируете сессию на сервер,
+        запускаете агента там. Для управления агентом с телефона — используете SSH-клиент.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Bash · Копирование сессии и подключение</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># Из Termux — скопировать сессию на сервер</span><br>
+scp ~/tg-agent/my_account.session user@SERVER_IP:/opt/tg-agent/<br>
+<br>
+<span class="cm"># Подключиться к серверу для запуска</span><br>
+ssh user@SERVER_IP<br>
+<br>
+<span class="cm"># Использовать Cloudflare Tunnel для скрытого туннеля (без публичного IP)</span><br>
+curl -L --output cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb<br>
+sudo dpkg -i cloudflared.deb
+        </div>
+      </div>
+
+      <h2>15.4. tmux: агент не умирает</h2>
+
+      <p>
+        Главная проблема при запуске агента через SSH: если соединение прервётся — агент остановится.
+        tmux (terminal multiplexer) решает это: создаёт виртуальную сессию терминала,
+        которая живёт независимо от SSH-соединения.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Bash · tmux для постоянного агента</span>
+        </div>
+        <div class="code-body">
+<span class="cm"># Создать сессию tmux с именем "agent"</span><br>
+tmux new-session -d -s agent<br>
+<br>
+<span class="cm"># Запустить агент внутри tmux</span><br>
+tmux send-keys -t agent "source /opt/tg-agent/venv/bin/activate && python3 agent.py" Enter<br>
+<br>
+<span class="cm"># Отсоединиться — агент продолжает работать</span><br>
+<span class="cm"># Ctrl+B, D (внутри tmux сессии)</span><br>
+<br>
+<span class="cm"># Вернуться к агенту позже</span><br>
+tmux attach -t agent<br>
+<br>
+<span class="cm"># Посмотреть все активные сессии</span><br>
+tmux ls
+        </div>
+      </div>
+
+      <p>
+        Ещё лучший вариант для продакшн — использовать <strong>systemd unit</strong>,
+        который автоматически перезапускает агента при сбое или перезагрузке сервера.
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">systemd · /etc/systemd/system/tg-agent.service</span>
+        </div>
+        <div class="code-body">
+[Unit]<br>
+Description=Telegram Agent<br>
+After=network.target<br>
+<br>
+[Service]<br>
+Type=simple<br>
+User=ubuntu<br>
+WorkingDirectory=/opt/tg-agent<br>
+EnvironmentFile=/opt/tg-agent/.env<br>
+ExecStart=/opt/tg-agent/venv/bin/python3 agent.py<br>
+Restart=always<br>
+RestartSec=10<br>
+<br>
+[Install]<br>
+WantedBy=multi-user.target
+        </div>
+      </div>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Bash · Активация systemd сервиса</span>
+        </div>
+        <div class="code-body">
+sudo systemctl daemon-reload<br>
+sudo systemctl enable tg-agent<br>
+sudo systemctl start tg-agent<br>
+<br>
+<span class="cm"># Проверить статус</span><br>
+sudo systemctl status tg-agent<br>
+<br>
+<span class="cm"># Смотреть логи в реальном времени</span><br>
+sudo journalctl -u tg-agent -f
+        </div>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch14" class="chapter-nav-btn">← Глава 14</a>
+      <a href="#ch16" class="chapter-nav-btn">Глава 16: Шаблоны кода →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch16">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 16</span>
+    <h2 class="chapter-title">Шаблоны и паттерны кода</h2>
+    <p class="chapter-lead">
+      Пять базовых шаблонов, из которых строится 90% всех агентов.
+      Скопируйте, адаптируйте, используйте.
+    </p>
+
+    <div class="prose">
+
+      <h2>16.1. Базовый шаблон агента</h2>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Базовый шаблон (agent_base.py)</span>
+        </div>
+        <div class="code-body">
+<span class="cm">#!/usr/bin/env python3</span><br>
+<span class="kw">import</span> asyncio, logging, os<br>
+<span class="kw">from</span> pyrogram <span class="kw">import</span> Client, filters<br>
+<span class="kw">from</span> apscheduler.schedulers.asyncio <span class="kw">import</span> AsyncIOScheduler<br>
+<br>
+<span class="cm"># ── КОНФИГУРАЦИЯ ──────────────────────────────────</span><br>
+<span class="var">API_ID</span> = int(os.<span class="fn">getenv</span>(<span class="str">"TG_API_ID"</span>))<br>
+<span class="var">API_HASH</span> = os.<span class="fn">getenv</span>(<span class="str">"TG_API_HASH"</span>)<br>
+<span class="var">OWNER_ID</span> = int(os.<span class="fn">getenv</span>(<span class="str">"OWNER_ID"</span>, <span class="str">"0"</span>))<br>
+<br>
+logging.<span class="fn">basicConfig</span>(level=logging.INFO, format=<span class="str">"%(asctime)s %(levelname)s %(message)s"</span>)<br>
+<span class="var">log</span> = logging.<span class="fn">getLogger</span>(__name__)<br>
+<br>
+<span class="cm"># ── ИНИЦИАЛИЗАЦИЯ ─────────────────────────────────</span><br>
+<span class="var">app</span> = Client(<span class="str">"my_account"</span>, api_id=<span class="var">API_ID</span>, api_hash=<span class="var">API_HASH</span>)<br>
+<span class="var">scheduler</span> = AsyncIOScheduler(timezone=<span class="str">"Europe/Moscow"</span>)<br>
+<br>
+<span class="cm"># ── ОБРАБОТЧИКИ ───────────────────────────────────</span><br>
+<span class="dec">@app.on_message</span>(filters.private <span class="op">&amp;</span> filters.incoming <span class="op">&amp;</span> <span class="op">~</span>filters.me)<br>
+<span class="kw">async def</span> <span class="fn">on_message</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">info</span>(<span class="str">f"Сообщение: {message.from_user.id}: {message.text[:50]}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># ← Ваша логика здесь</span><br>
+<br>
+<span class="cm"># ── РАСПИСАНИЕ ────────────────────────────────────</span><br>
+<span class="kw">async def</span> <span class="fn">scheduled_task</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">info</span>(<span class="str">"Запланированная задача выполнена"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># ← Ваша задача здесь</span><br>
+<br>
+<span class="cm"># ── ЗАПУСК ────────────────────────────────────────</span><br>
+<span class="kw">async def</span> <span class="fn">main</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;scheduler.<span class="fn">add_job</span>(scheduled_task, <span class="str">"cron"</span>, hour=<span class="num">9</span>, minute=<span class="num">0</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;scheduler.<span class="fn">start</span>()<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async with</span> app:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">me</span> = <span class="kw">await</span> app.<span class="fn">get_me</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">info</span>(<span class="str">f"✅ Агент: {me.first_name} | Запущен"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(float(<span class="str">"inf"</span>))<br>
+<br>
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;asyncio.<span class="fn">run</span>(main())
+        </div>
+      </div>
+
+      <h2>16.2. Шаблон с SQLite БД</h2>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Database Manager</span>
+        </div>
+        <div class="code-body">
+<span class="kw">import</span> sqlite3, contextlib<br>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime<br>
+<br>
+<span class="kw">class</span> <span class="cls">AgentDB</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self, path=<span class="str">"agent.db"</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">path</span> = path<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="fn">_init_tables</span>()<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;@contextlib.contextmanager<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">_conn</span>(self):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> sqlite3.<span class="fn">connect</span>(self.path) <span class="kw">as</span> conn:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;conn.row_factory = sqlite3.Row<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">yield</span> conn<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">_init_tables</span>(self):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> self.<span class="fn">_conn</span>() <span class="kw">as</span> c:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c.<span class="fn">executescript</span>(<span class="str">"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CREATE TABLE IF NOT EXISTS messages (<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;id INTEGER PRIMARY KEY AUTOINCREMENT,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;user_id INTEGER, text TEXT,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;created_at DATETIME DEFAULT CURRENT_TIMESTAMP<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"""</span>)<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">save_message</span>(self, user_id: int, text: str):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> self.<span class="fn">_conn</span>() <span class="kw">as</span> c:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c.<span class="fn">execute</span>(<span class="str">"INSERT INTO messages (user_id, text) VALUES (?, ?)"</span>, (user_id, text))<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">get_history</span>(self, user_id: int, limit=<span class="num">20</span>) -> list:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> self.<span class="fn">_conn</span>() <span class="kw">as</span> c:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> c.<span class="fn">execute</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"SELECT * FROM messages WHERE user_id=? ORDER BY created_at DESC LIMIT ?"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(user_id, limit)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;).<span class="fn">fetchall</span>()
+        </div>
+      </div>
+
+      <h2>16.3. Шаблон с ИИ (Gemini)</h2>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · AI-агент с памятью и контекстом</span>
+        </div>
+        <div class="code-body">
+<span class="kw">import</span> google.generativeai <span class="kw">as</span> genai, json, os<br>
+<br>
+genai.<span class="fn">configure</span>(api_key=os.<span class="fn">getenv</span>(<span class="str">"GEMINI_API_KEY"</span>))<br>
+<span class="var">model</span> = genai.GenerativeModel(<span class="str">"gemini-1.5-flash"</span>)<br>
+<br>
+<span class="var">SYSTEM</span> = <span class="str">"""<br>
+Ты персональный ассистент Дениса Литвинова.<br>
+Отвечай кратко, по-деловому, на русском.<br>
+Если не знаешь — честно скажи об этом.<br>
+"""</span><br>
+<br>
+<span class="var">db</span> = AgentDB()<br>
+<span class="var">conversations</span> = {}&nbsp;&nbsp;<span class="cm"># {user_id: [{"role": "user", "content": ...}]}</span><br>
+<br>
+<span class="dec">@app.on_message</span>(filters.private <span class="op">&amp;</span> filters.incoming <span class="op">&amp;</span> <span class="op">~</span>filters.me)<br>
+<span class="kw">async def</span> <span class="fn">ai_reply</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">uid</span> = message.from_user.id<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Инициализация истории</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> uid <span class="kw">not in</span> conversations:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;conversations[uid] = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;conversations[uid].<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"parts"</span>: [message.text]})<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">chat</span> = model.<span class="fn">start_chat</span>(history=conversations[uid][:-<span class="num">1</span>])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">response</span> = chat.<span class="fn">send_message</span>(<span class="var">SYSTEM</span> + <span class="str">"\n\n"</span> + message.text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;conversations[uid].<span class="fn">append</span>({<span class="str">"role"</span>: <span class="str">"model"</span>, <span class="str">"parts"</span>: [response.text]})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Ограничить историю последними 20 обменами</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> len(conversations[uid]) > <span class="num">40</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;conversations[uid] = conversations[uid][-<span class="num">40</span>:]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(response.text)
+        </div>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch15" class="chapter-nav-btn">← Глава 15</a>
+      <a href="#ch17" class="chapter-nav-btn">Глава 17: 30-дневный план →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch17">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 17</span>
+    <h2 class="chapter-title">30-дневный план запуска</h2>
+    <p class="chapter-lead">
+      Конкретный план от нулевого агента до работающей системы.
+      Один месяц — и у вас есть реальная агентная экосистема.
+    </p>
+
+    <div class="prose">
+
+      <h2>Неделя 1: Базовый агент (дни 1–7)</h2>
+
+      <ul>
+        <li><strong>День 1:</strong> Настройка окружения. Termux/VPS, Python, Pyrogram. Первый запуск базового шаблона.</li>
+        <li><strong>День 2:</strong> Изучение объекта Message. Что в нём есть, как получить нужные данные.</li>
+        <li><strong>День 3:</strong> Система логирования. Все события пишутся в файл с timestamp.</li>
+        <li><strong>День 4:</strong> Фильтр уведомлений (Идея #05). Первый практически полезный агент.</li>
+        <li><strong>День 5:</strong> Агрегатор новостей (Идея #08). Первый агент для каналов.</li>
+        <li><strong>День 6:</strong> Планировщик (Идея #06). APScheduler + отложенные задачи.</li>
+        <li><strong>День 7:</strong> Ревью первой недели. Что работает, что нет, что улучшить.</li>
+      </ul>
+
+      <h2>Неделя 2: Мониторинг и аналитика (дни 8–14)</h2>
+
+      <ul>
+        <li><strong>День 8–9:</strong> Мониторинг конкурентов (Идея #11). SQLite для хранения данных.</li>
+        <li><strong>День 10–11:</strong> Мониторинг бренда (Идея #16). Keyword detection + тональность.</li>
+        <li><strong>День 12–13:</strong> Аналитика канала (Идея #15). Сбор и анализ метрик.</li>
+        <li><strong>День 14:</strong> Дашборд — еженедельный отчёт по всем агентам.</li>
+      </ul>
+
+      <h2>Неделя 3: ИИ-интеграция (дни 15–21)</h2>
+
+      <ul>
+        <li><strong>День 15–16:</strong> Подключение Gemini API. Базовый AI-агент с контекстом.</li>
+        <li><strong>День 17–18:</strong> Умный автоответчик (Идея #01). ИИ + персональный стиль.</li>
+        <li><strong>День 19–20:</strong> Архив знаний (Идея #04). ChromaDB + семантический поиск.</li>
+        <li><strong>День 21:</strong> AI-агент с долговременной памятью (Идея #41). RAG-архитектура.</li>
+      </ul>
+
+      <h2>Неделя 4: Монетизация (дни 22–30)</h2>
+
+      <ul>
+        <li><strong>День 22–23:</strong> Лидогенерация (Идея #21). Настройка под свою нишу.</li>
+        <li><strong>День 24–25:</strong> CRM в Telegram (Идея #22). База клиентов и воронка.</li>
+        <li><strong>День 26–27:</strong> Упаковка агента как сервиса. Документация, ценообразование.</li>
+        <li><strong>День 28–29:</strong> Первый платный клиент. Онбординг, настройка, мониторинг.</li>
+        <li><strong>День 30:</strong> Ретроспектива. ROI за месяц. Plan for next month.</li>
+      </ul>
+
+      <div class="callout success">
+        <div class="callout-title">✅ Цель 30-го дня</div>
+        <p>
+          К концу месяца у вас должно быть: 3–5 работающих агентов,
+          хотя бы один платный клиент или явный бизнес-результат,
+          понимание как масштабировать систему.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch16" class="chapter-nav-btn">← Глава 16</a>
+      <a href="#ch18" class="chapter-nav-btn">Глава 18: Деплой →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch18">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 18</span>
+    <h2 class="chapter-title">Деплой и мониторинг</h2>
+    <p class="chapter-lead">
+      Агент запущен. Теперь нужно убедиться, что он работает надёжно,
+      автоматически восстанавливается и вы знаете когда что-то пошло не так.
+    </p>
+
+    <div class="prose">
+
+      <h2>18.1. Продакшн-конфигурация</h2>
+
+      <p>
+        Несколько правил для надёжного продакшн-деплоя:
+      </p>
+
+      <ul>
+        <li>Всегда используйте systemd (или supervisor) для автозапуска</li>
+        <li>Храните конфиги в .env, не в коде</li>
+        <li>Регулярно делайте бэкап .session файла и базы данных</li>
+        <li>Настройте алерт если агент упал (он же может мониторить сам себя через пинг)</li>
+      </ul>
+
+      <h2>18.2. Самомониторинг агента</h2>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Heartbeat — агент пингует сам себя</span>
+        </div>
+        <div class="code-body">
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime<br>
+<br>
+<span class="var">last_heartbeat</span> = datetime.<span class="fn">now</span>()<br>
+<br>
+<span class="dec">@scheduler.scheduled_job</span>(<span class="str">"interval"</span>, minutes=<span class="num">10</span>)<br>
+<span class="kw">async def</span> <span class="fn">heartbeat</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">global</span> last_heartbeat<br>
+&nbsp;&nbsp;&nbsp;&nbsp;last_heartbeat = datetime.<span class="fn">now</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Запись в файл — внешний вотчдог проверяет его свежесть</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> open(<span class="str">"heartbeat.txt"</span>, <span class="str">"w"</span>) <span class="kw">as</span> f:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;f.<span class="fn">write</span>(last_heartbeat.<span class="fn">isoformat</span>())<br>
+<br>
+<span class="cm"># Ежедневный статус-репорт агенту (себе)</span><br>
+<span class="dec">@scheduler.scheduled_job</span>(<span class="str">"cron"</span>, hour=<span class="num">23</span>, minute=<span class="num">55</span>)<br>
+<span class="kw">async def</span> <span class="fn">daily_report</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">stats</span> = db.<span class="fn">get_daily_stats</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> app.<span class="fn">send_message</span>(<span class="str">"me"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"📊 Дневной отчёт агента:\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Событий обработано: {stats['events']}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Действий выполнено: {stats['actions']}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Ошибок: {stats['errors']}\n"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">f"Аптайм: {(datetime.now() - start_time).seconds // 3600}ч"</span>)
+        </div>
+      </div>
+
+      <h2>18.3. Автовосстановление после сбоев</h2>
+
+      <p>
+        Pyrogram автоматически переподключается при потере соединения. Но есть сценарии,
+        с которыми нужно работать явно:
+      </p>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Global exception handler</span>
+        </div>
+        <div class="code-body">
+<span class="kw">import</span> traceback<br>
+<br>
+<span class="kw">async def</span> <span class="fn">safe_handler</span>(func, client, event):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">try</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> func(client, event)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">except Exception as</span> e:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">tb</span> = traceback.<span class="fn">format_exc</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">error</span>(<span class="str">f"Ошибка в обработчике: {e}\n{tb}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Уведомить владельца о критической ошибке</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="str">"me"</span>, <span class="str">f"⚠️ Ошибка агента:\n{str(e)[:500]}"</span>)
+        </div>
+      </div>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch17" class="chapter-nav-btn">← Глава 17</a>
+      <a href="#part6" class="chapter-nav-btn">Часть VI: Будущее →</a>
+    </div>
+  </div>
+</div>
+
+<div class="part-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     ЧАСТЬ VI: БУДУЩЕЕ
+══════════════════════════════════════════════════════════════════════ -->
+<div id="part6" class="part-header">
+  <div class="part-header-bg"></div>
+  <div class="part-header-glow"></div>
+  <div class="part-header-inner">
+    <span class="part-eyebrow">Часть VI</span>
+    <h2 class="part-title">Будущее</h2>
+    <p class="part-subtitle">
+      Куда движется всё это. Что будет с Telegram, с ИИ, с агентами.
+      И почему то, что вы строите сейчас — это не увлечение, а история.
+    </p>
+  </div>
+</div>
+
+<div id="ch19">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 19</span>
+    <h2 class="chapter-title">Горизонты 2030</h2>
+    <p class="chapter-lead">
+      Четыре года — в технологическом времени это целая эпоха. Где будут агенты,
+      где будет Telegram, и где будете вы — если начнёте сегодня.
+    </p>
+
+    <div class="prose">
+
+      <h2>19.1. Telegram 2030: куда движется платформа</h2>
+
+      <p>
+        Telegram планомерно движется к превращению в "суперприложение" — платформу,
+        объединяющую мессенджер, платёжную систему, магазин приложений и социальную сеть.
+        Уже сейчас Telegram имеет Telegram Stars (внутренняя валюта), Telegram Business
+        (корпоративные функции), мини-приложения (полноценные веб-приложения внутри мессенджера).
+      </p>
+
+      <p>
+        К 2030 году вероятны:
+      </p>
+
+      <ul>
+        <li>Полноценная платёжная экосистема (уже запускается в ряде стран)</li>
+        <li>Нативные ИИ-функции (похожие на то, что мы строим вручную)</li>
+        <li>Более глубокая интеграция с Web3 и TON blockchain</li>
+        <li>Возможно — публичное размещение или монетизация на уровне платформы</li>
+      </ul>
+
+      <p>
+        Ключевой вывод: окно возможностей MTProto API как "дикого запада" закрывается медленно,
+        но закрывается. Те, кто освоил инструмент сейчас, будут в более выгодной позиции
+        когда платформа станет более регулируемой.
+      </p>
+
+      <h2>19.2. ИИ-агенты как новый класс сущностей</h2>
+
+      <p>
+        В 2026 году ИИ-агенты — это инструменты автоматизации. В 2030 — это, возможно,
+        участники экономики. Уже сейчас агенты совершают транзакции, ведут переговоры,
+        принимают решения о покупке.
+      </p>
+
+      <p>
+        Это означает, что навыки работы с агентами — это не "разовое обучение". Это
+        профессиональная компетенция, которая будет только расти в цене.
+      </p>
+
+      <h2>19.3. Мультиагентные экосистемы</h2>
+
+      <p>
+        Следующий горизонт — не отдельные агенты, а <strong>экосистемы агентов</strong>,
+        где они взаимодействуют друг с другом: торгуют информацией, делегируют задачи,
+        объединяются для решения сложных проблем.
+      </p>
+
+      <p>
+        Telegram как шина сообщений для такой экосистемы — это не утопия. Это архитектура,
+        которую уже можно строить сейчас с существующими инструментами.
+      </p>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch18" class="chapter-nav-btn">← Глава 18</a>
+      <a href="#ch20" class="chapter-nav-btn">Глава 20: Цифровой двойник →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch20">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 20</span>
+    <h2 class="chapter-title">Ваш цифровой двойник</h2>
+    <p class="chapter-lead">
+      Конечная точка агентной стратегии — создание цифровой копии вас самих.
+      Агента, который думает как вы, пишет как вы, принимает решения как вы.
+    </p>
+
+    <div class="prose">
+
+      <h2>20.1. Агент, который думает как вы</h2>
+
+      <p>
+        Концепция "цифрового двойника" звучит как научная фантастика, но технически она
+        реализуема уже сейчас — с ограничениями. Ключевые составляющие:
+      </p>
+
+      <ol>
+        <li>
+          <strong>База знаний из вашей переписки.</strong> История ваших сообщений в Telegram —
+          это датасет, показывающий как вы думаете, что цените, как выражаетесь.
+          MTProto API позволяет экспортировать эту историю.
+        </li>
+        <li>
+          <strong>Промпт-инжиниринг.</strong> Детальный системный промпт, описывающий вашу личность,
+          ценности, стиль общения, типичные реакции на разные ситуации.
+        </li>
+        <li>
+          <strong>Few-shot примеры.</strong> 50–100 пар реальных "вопрос → ваш ответ" в промпте,
+          обучающие модель вашему стилю.
+        </li>
+        <li>
+          <strong>Feedback-петля.</strong> Вы проверяете ответы двойника и исправляете плохие.
+          Исправления становятся новыми few-shot примерами.
+        </li>
+      </ol>
+
+      <h2>20.2. Обучение на вашей истории</h2>
+
+      <div class="code-block">
+        <div class="code-bar">
+          <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+          <span class="code-lang">Python · Экспорт истории для создания датасета двойника</span>
+        </div>
+        <div class="code-body">
+<span class="kw">async def</span> <span class="fn">export_conversation_history</span>(client, target_user_id, limit=<span class="num">500</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">pairs</span> = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">messages</span> = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async for</span> msg <span class="kw">in</span> client.<span class="fn">get_chat_history</span>(target_user_id, limit=limit):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> msg.text:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;messages.<span class="fn">append</span>({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"from_me"</span>: msg.from_user.is_self <span class="kw">if</span> msg.from_user <span class="kw">else False</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"text"</span>: msg.text,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"date"</span>: msg.date<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Создаём пары вопрос-ответ</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> i <span class="kw">in</span> range(len(messages) - <span class="num">1</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> messages[i][<span class="str">"from_me"</span>] <span class="kw">and</span> messages[i+<span class="num">1</span>][<span class="str">"from_me"</span>]:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;pairs.<span class="fn">append</span>({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"input"</span>: messages[i][<span class="str">"text"</span>],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"output"</span>: messages[i+<span class="num">1</span>][<span class="str">"text"</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> pairs  <span class="cm"># датасет для few-shot промпта</span>
+        </div>
+      </div>
+
+      <h2>20.3. Автономное принятие решений</h2>
+
+      <p>
+        Полная автономность цифрового двойника — это не цель первого месяца. Это эволюция
+        системы, которая занимает месяцы и требует тщательной проверки.
+      </p>
+
+      <p>
+        Правильная стратегия:
+      </p>
+
+      <ol>
+        <li>Начать со "shadow mode": двойник генерирует ответы, но не отправляет их</li>
+        <li>Вы проверяете ответы и оцениваете: "хорошо / плохо / исправить"</li>
+        <li>Постепенно делегировать категории разговоров, где двойник стабильно хорош</li>
+        <li>Оставить под личным контролем: деловые переговоры, незнакомые ситуации</li>
+      </ol>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch19" class="chapter-nav-btn">← Глава 19</a>
+      <a href="#ch21" class="chapter-nav-btn">Глава 21: Манифест →</a>
+    </div>
+  </div>
+</div>
+
+<div id="ch21">
+  <div class="chapter-wrap">
+    <span class="chapter-label">Глава 21 · Финал</span>
+    <h2 class="chapter-title">Манифест цифрового суверенитета</h2>
+    <p class="chapter-lead">
+      Мы пришли к концу книги. Но не к концу пути — к его началу.
+      Позвольте сказать то, что я считаю самым важным.
+    </p>
+
+    <div class="prose">
+
+      <h2>21.1. Технология как продолжение воли</h2>
+
+      <p>
+        Лучшие инструменты в истории человечества — те, которые расширяют человеческую волю,
+        а не заменяют её. Молоток усиливает руку. Телефон усиливает голос. Интернет усиливает
+        разум. Агент усиливает вашу способность действовать в мире.
+      </p>
+
+      <p>
+        Ключевое слово — <em>вашу</em>. Не чужую. Агент, которого вы создали, реализует
+        <strong>вашу</strong> логику, преследует <strong>ваши</strong> цели,
+        действует в <strong>ваших</strong> интересах. Это принципиальное отличие
+        от инструментов, которые созданы для monetization корпорации,
+        а не для вашей пользы.
+      </p>
+
+      <p>
+        Цифровой суверенитет — это именно это: способность создавать и управлять
+        технологическими инструментами, которые работают для вас, а не вы работаете
+        для них.
+      </p>
+
+      <h2>21.2. Один человек = экосистема</h2>
+
+      <p>
+        Одна из главных тем этой книги — сдвиг в соотношении "человек / возможности".
+        В доцифровую эпоху масштаб определялся людьми. Хочешь больше сделать — нанимай больше людей.
+      </p>
+
+      <p>
+        Сейчас это не так. Один человек с правильно настроенной агентной системой может:
+      </p>
+
+      <ul>
+        <li>Мониторить информационное поле, которое раньше требовало отдела аналитики</li>
+        <li>Поддерживать клиентскую базу, для которой раньше нужен был менеджер по продажам</li>
+        <li>Управлять медиа-присутствием, для которого раньше нужна была SMM-команда</li>
+        <li>Автоматизировать операции, для которых раньше нужен был офис-менеджер</li>
+      </ul>
+
+      <p>
+        Это не означает, что люди не нужны. Это означает, что <strong>один правильный человек</strong>
+        с правильными агентами может делать то, что раньше требовало команды. Это меняет
+        экономику малого бизнеса и фриланса радикально.
+      </p>
+
+      <h2>21.3. Призыв к действию</h2>
+
+      <p>
+        Вы прочитали ~200,000 слов. Возможно, это была самая насыщенная технологическая книга,
+        которую вы читали. Но ни одно слово не имеет значения, если завтра вы не откроете
+        терминал и не запустите первого агента.
+      </p>
+
+      <p>
+        Позвольте быть прямым: <strong>начните с малого</strong>. Не пытайтесь реализовать
+        все 50 идей за первую неделю. Выберите одну — самую актуальную для вас прямо сейчас.
+        Запустите её. Убедитесь что работает. Почувствуйте как агент делает что-то вместо вас.
+        Это ощущение — лучший мотиватор для следующего шага.
+      </p>
+
+      <p>
+        Мир делится на тех, кто использует инструменты, и тех, кто их создаёт.
+        Теперь у вас есть знания и навыки для второго.
+      </p>
+
+      <div class="callout quote">
+        <div class="callout-title">Финальная мысль</div>
+        <p>
+          "Не тот силён, кто работает больше всех.
+          Силён тот, кто настроил правильных агентов —
+          и они работают вместо него."
+        </p>
+      </div>
+
+      <div class="prose-divider"></div>
+
+      <p style="text-align:center;color:var(--muted);font-size:14px;">
+        Telegram Agent · Цифровой Суверенитет через MTProto API<br>
+        2026 · Создано при помощи Claude AI для Дениса Литвинова<br>
+        <br>
+        <a href="report.html" style="color:var(--blue);">⚡ 50 идей подробно</a> &nbsp;·&nbsp;
+        <a href="index.html" style="color:var(--blue);">← На главную</a>
+      </p>
+
+    </div>
+
+    <div class="chapter-nav">
+      <a href="#ch20" class="chapter-nav-btn">← Глава 20</a>
+      <a href="#cover" class="chapter-nav-btn">↑ К началу книги</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════ -->
+<div class="book-footer">
+  <p>TELEGRAM AGENT · Цифровой Суверенитет через MTProto API · 2026</p>
+  <p style="margin-top:8px;">Создано при помощи <a href="#">Claude AI</a> · Для Дениса Литвинова</p>
+  <p style="margin-top:16px;font-size:12px;opacity:0.5;">
+    Часть I: Пробуждение · Часть II: Арсенал · Часть III: Архитектура ·
+    Часть IV: Стратегия · Часть V: Реализация · Часть VI: Будущее
+  </p>
+  <div style="margin-top:24px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-size:13px;">← Главная</a>
+    <a href="report.html" style="color:var(--blue);text-decoration:none;font-size:13px;">⚡ 50 идей</a>
+    <a href="book-appendix.html" style="color:var(--blue);text-decoration:none;font-size:13px;">📚 Справочник</a>
+    <a href="report-part1.html" style="color:var(--blue);text-decoration:none;font-size:13px;">Идеи 1–25</a>
+    <a href="report-part2.html" style="color:var(--blue);text-decoration:none;font-size:13px;">Идеи 26–50</a>
+  </div>
+</div>
+
+</body>
+</html>

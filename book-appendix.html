@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegram Agent — Справочник и Практические упражнения</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  :root {
+    --blue: #2AABEE;
+    --gold: #F4C430;
+    --green: #28C840;
+    --red: #FF5F57;
+    --purple: #D2A8FF;
+    --darker: #050508;
+    --dark: #0A0A0F;
+    --card: #12121A;
+    --card2: #0D0D15;
+    --border: #1E1E2E;
+    --border2: #2A2A3E;
+    --text: #E8E8F0;
+    --text2: #C8C8D8;
+    --muted: #8888AA;
+    --reading: #D4D4E8;
+    --reading-width: 860px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--darker);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .site-nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(5,5,8,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+  }
+  .nav-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; gap: 20px;
+    height: 52px; overflow-x: auto; scrollbar-width: none;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .nav-brand { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--blue); text-decoration: none; white-space: nowrap; flex-shrink: 0; }
+  .nav-sep { height: 20px; width: 1px; background: var(--border); flex-shrink: 0; }
+  .nav-link { font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; transition: color 0.2s; flex-shrink: 0; }
+  .nav-link:hover { color: var(--text); }
+
+  .page-hero {
+    padding: 70px 20px 50px;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 0%, rgba(42,171,238,0.1) 0%, transparent 60%), var(--darker);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(42,171,238,0.08); border: 1px solid rgba(42,171,238,0.25);
+    border-radius: 100px; padding: 7px 18px;
+    font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--blue); margin-bottom: 24px; font-weight: 700;
+  }
+  .page-hero h1 {
+    font-size: clamp(34px, 5vw, 60px); font-weight: 900;
+    letter-spacing: -2px; line-height: 1.05;
+    background: linear-gradient(135deg, #fff 0%, var(--blue) 50%, #fff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; margin-bottom: 16px;
+  }
+  .page-hero p { font-size: 17px; color: var(--muted); max-width: 600px; margin: 0 auto; }
+
+  .content-wrap {
+    max-width: var(--reading-width);
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  /* ─── SECTION ───────────────────────────────────── */
+  .section {
+    margin-top: 70px;
+  }
+
+  .section-header {
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--blue); font-weight: 700; margin-bottom: 10px; display: block;
+  }
+
+  .section-title {
+    font-size: clamp(24px, 3.5vw, 36px); font-weight: 900;
+    letter-spacing: -1px; line-height: 1.1; color: white;
+  }
+
+  .section-desc {
+    font-size: 15px; color: var(--muted); margin-top: 8px; line-height: 1.6;
+  }
+
+  /* ─── PROSE ─────────────────────────────────────── */
+  .prose h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: white; margin: 44px 0 16px; line-height: 1.2; }
+  .prose h3 { font-size: 17px; font-weight: 700; color: var(--text); margin: 30px 0 12px; }
+  .prose h4 { font-size: 13px; font-weight: 700; color: var(--blue); margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .prose p { font-size: 15px; line-height: 1.85; color: var(--reading); margin-bottom: 16px; }
+  .prose p strong { color: white; font-weight: 600; }
+  .prose ul, .prose ol { margin: 16px 0; padding-left: 0; list-style: none; }
+  .prose ul li, .prose ol li { position: relative; padding-left: 24px; margin-bottom: 8px; font-size: 15px; line-height: 1.7; color: var(--reading); }
+  .prose ul li::before { content: '›'; position: absolute; left: 6px; color: var(--blue); font-weight: 700; font-size: 16px; }
+  .prose ol { counter-reset: ol-c; }
+  .prose ol li { counter-increment: ol-c; }
+  .prose ol li::before { content: counter(ol-c) '.'; position: absolute; left: 0; color: var(--blue); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; line-height: 1.9; }
+
+  /* ─── CODE ──────────────────────────────────────── */
+  .code-block {
+    background: #080D13; border: 1px solid #1A2030;
+    border-radius: 12px; overflow: hidden; margin: 20px 0;
+  }
+  .code-bar {
+    background: #0D1420; padding: 9px 16px;
+    display: flex; align-items: center; gap: 7px;
+    border-bottom: 1px solid #1A2030;
+  }
+  .cd { width: 10px; height: 10px; border-radius: 50%; }
+  .cd.r { background: #FF5F57; } .cd.y { background: #FEBC2E; } .cd.g { background: #28C840; }
+  .code-lang { font-size: 11px; color: #556; margin-left: auto; font-family: 'JetBrains Mono', monospace; }
+  .code-body {
+    padding: 18px 20px; font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; line-height: 1.85; overflow-x: auto; color: #ABB2BF;
+  }
+  .kw { color: #C678DD; } .fn { color: #61AFEF; } .str { color: #98C379; }
+  .cm { color: #5C6370; font-style: italic; } .dec { color: #E5C07B; }
+  .num { color: #D19A66; } .var { color: #E06C75; } .op { color: #56B6C2; }
+  .cls { color: #E5C07B; }
+
+  /* ─── CALLOUT ───────────────────────────────────── */
+  .callout { border-radius: 12px; padding: 18px 22px; margin: 20px 0; border-left: 3px solid; }
+  .callout-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 7px; }
+  .callout p { margin-bottom: 0 !important; font-size: 14px; }
+  .callout.info { background: rgba(42,171,238,0.07); border-color: var(--blue); }
+  .callout.info .callout-title { color: var(--blue); }
+  .callout.warning { background: rgba(244,196,48,0.07); border-color: var(--gold); }
+  .callout.warning .callout-title { color: var(--gold); }
+  .callout.success { background: rgba(40,200,64,0.07); border-color: var(--green); }
+  .callout.success .callout-title { color: var(--green); }
+  .callout.tip { background: rgba(210,168,255,0.06); border-color: var(--purple); }
+  .callout.tip .callout-title { color: var(--purple); }
+
+  /* ─── REFERENCE TABLE ───────────────────────────── */
+  .ref-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13px; }
+  .ref-table th { padding: 10px 14px; text-align: left; background: var(--card2); color: var(--blue); font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; border-bottom: 1px solid var(--border); }
+  .ref-table td { padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--reading); vertical-align: top; }
+  .ref-table td code { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--blue); background: rgba(42,171,238,0.1); padding: 2px 6px; border-radius: 4px; }
+  .ref-table tr:hover td { background: rgba(42,171,238,0.02); }
+
+  /* ─── EXERCISE ──────────────────────────────────── */
+  .exercise {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; margin: 24px 0;
+  }
+  .exercise-header {
+    background: var(--card2); padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .exercise-num {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--blue); font-weight: 700;
+    background: rgba(42,171,238,0.12); border-radius: 6px;
+    padding: 4px 10px; flex-shrink: 0;
+  }
+  .exercise-title { font-size: 15px; font-weight: 700; color: white; }
+  .exercise-diff { font-size: 11px; color: var(--muted); margin-left: auto; flex-shrink: 0; }
+  .exercise-body { padding: 22px; }
+  .exercise-body p { font-size: 14px; color: var(--reading); margin-bottom: 14px; }
+  .exercise-task { background: rgba(42,171,238,0.05); border: 1px solid rgba(42,171,238,0.15); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  .exercise-task-label { font-size: 11px; color: var(--blue); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .exercise-task p { font-size: 14px; margin-bottom: 0; }
+
+  /* ─── RECIPE CARD ───────────────────────────────── */
+  .recipe { margin-bottom: 48px; }
+  .recipe-title { font-size: 19px; font-weight: 800; color: white; margin-bottom: 10px; letter-spacing: -0.3px; }
+  .recipe-desc { font-size: 14px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+
+  /* ─── GLOSSARY ──────────────────────────────────── */
+  .glossary-item { padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .glossary-term { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--blue); font-weight: 700; margin-bottom: 6px; }
+  .glossary-def { font-size: 14px; color: var(--reading); line-height: 1.7; }
+
+  /* ─── CHECKLIST ─────────────────────────────────── */
+  .checklist { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin: 20px 0; }
+  .checklist-header { background: var(--card2); padding: 14px 20px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 700; color: white; }
+  .checklist-body { padding: 16px 20px; }
+  .checklist-item { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 14px; color: var(--reading); }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-box { width: 16px; height: 16px; border: 1px solid var(--border2); border-radius: 4px; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; }
+
+  /* ─── DIVIDER ───────────────────────────────────── */
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--border2), transparent); margin: 60px 0; }
+
+  /* ─── FOOTER ────────────────────────────────────── */
+  .page-footer { text-align: center; padding: 50px 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
+  .page-footer a { color: var(--blue); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    .exercise-header { flex-direction: column; align-items: flex-start; }
+    .exercise-diff { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ──────────────────────────────────────────────────────── -->
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a href="book.html" class="nav-brand">TG AGENT</a>
+    <div class="nav-sep"></div>
+    <a href="#pyrogram-ref" class="nav-link">Pyrogram API</a>
+    <a href="#recipes" class="nav-link">Рецепты</a>
+    <a href="#exercises" class="nav-link">Упражнения</a>
+    <a href="#patterns" class="nav-link">Паттерны</a>
+    <a href="#troubleshoot" class="nav-link">Отладка</a>
+    <a href="#checklist" class="nav-link">Чеклист</a>
+    <a href="#glossary" class="nav-link">Глоссарий</a>
+    <div class="nav-sep"></div>
+    <a href="book.html" class="nav-link">← Книга</a>
+    <a href="report.html" class="nav-link">50 идей</a>
+  </div>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────────────────── -->
+<div class="page-hero">
+  <div class="hero-badge">Справочник и практика</div>
+  <h1>Практическое руководство<br>Telegram Agent</h1>
+  <p>Pyrogram API reference · 30+ рецептов кода · Упражнения с решениями ·
+     Паттерны · Отладка · Чеклисты · Глоссарий</p>
+</div>
+
+<div class="content-wrap">
+
+<!-- ═══════════════════════════════════════════════════════════════
+     РАЗДЕЛ 1: PYROGRAM API REFERENCE
+══════════════════════════════════════════════════════════════════ -->
+<div id="pyrogram-ref" class="section">
+  <div class="section-header">
+    <span class="section-eyebrow">Раздел 1</span>
+    <h2 class="section-title">Pyrogram API Reference</h2>
+    <p class="section-desc">Полный справочник методов, фильтров и типов данных,
+      которые используются в агентах.</p>
+  </div>
+
+  <div class="prose">
+
+    <h2>Методы Client — отправка и взаимодействие</h2>
+
+    <table class="ref-table">
+      <thead><tr><th>Метод</th><th>Описание</th><th>Пример</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>send_message(chat_id, text)</code></td>
+          <td>Отправить текстовое сообщение</td>
+          <td>await app.send_message("me", "Привет!")</td>
+        </tr>
+        <tr>
+          <td><code>send_photo(chat_id, photo)</code></td>
+          <td>Отправить фото (путь, URL или file_id)</td>
+          <td>await app.send_photo("@channel", "photo.jpg")</td>
+        </tr>
+        <tr>
+          <td><code>send_document(chat_id, document)</code></td>
+          <td>Отправить файл</td>
+          <td>await app.send_document("me", "report.pdf")</td>
+        </tr>
+        <tr>
+          <td><code>send_audio(chat_id, audio)</code></td>
+          <td>Отправить аудиофайл</td>
+          <td>await app.send_audio("me", "song.mp3")</td>
+        </tr>
+        <tr>
+          <td><code>send_voice(chat_id, voice)</code></td>
+          <td>Отправить голосовое сообщение (.ogg)</td>
+          <td>await app.send_voice("me", "note.ogg")</td>
+        </tr>
+        <tr>
+          <td><code>send_video(chat_id, video)</code></td>
+          <td>Отправить видео</td>
+          <td>await app.send_video("me", "clip.mp4")</td>
+        </tr>
+        <tr>
+          <td><code>send_sticker(chat_id, sticker)</code></td>
+          <td>Отправить стикер по file_id</td>
+          <td>await app.send_sticker("me", "CgACAgIA...")</td>
+        </tr>
+        <tr>
+          <td><code>send_poll(chat_id, question, options)</code></td>
+          <td>Создать опрос в чате</td>
+          <td>await app.send_poll("@chat", "Вопрос?", ["Да","Нет"])</td>
+        </tr>
+        <tr>
+          <td><code>forward_messages(chat_id, from_chat, message_ids)</code></td>
+          <td>Переслать сообщения</td>
+          <td>await app.forward_messages("me", "@src", [123])</td>
+        </tr>
+        <tr>
+          <td><code>copy_message(chat_id, from_chat, message_id)</code></td>
+          <td>Скопировать сообщение (без подписи пересылки)</td>
+          <td>await app.copy_message("me", "@src", 123)</td>
+        </tr>
+        <tr>
+          <td><code>edit_message_text(chat_id, message_id, text)</code></td>
+          <td>Отредактировать своё сообщение</td>
+          <td>await app.edit_message_text("me", 456, "Новый текст")</td>
+        </tr>
+        <tr>
+          <td><code>delete_messages(chat_id, message_ids)</code></td>
+          <td>Удалить сообщения</td>
+          <td>await app.delete_messages("@chat", [123, 124])</td>
+        </tr>
+        <tr>
+          <td><code>pin_chat_message(chat_id, message_id)</code></td>
+          <td>Закрепить сообщение</td>
+          <td>await app.pin_chat_message("@chat", 123)</td>
+        </tr>
+        <tr>
+          <td><code>send_chat_action(chat_id, action)</code></td>
+          <td>Показать статус ("печатает...", "отправляет файл")</td>
+          <td>await app.send_chat_action("@chat", "typing")</td>
+        </tr>
+        <tr>
+          <td><code>read_chat_history(chat_id)</code></td>
+          <td>Пометить сообщения как прочитанные</td>
+          <td>await app.read_chat_history("@chat")</td>
+        </tr>
+        <tr>
+          <td><code>send_reaction(chat_id, message_id, emoji)</code></td>
+          <td>Поставить реакцию на сообщение</td>
+          <td>await app.send_reaction("@chat", 123, "👍")</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Методы Client — получение данных</h2>
+
+    <table class="ref-table">
+      <thead><tr><th>Метод</th><th>Описание</th><th>Возвращает</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>get_me()</code></td>
+          <td>Информация о текущем аккаунте</td>
+          <td>User объект</td>
+        </tr>
+        <tr>
+          <td><code>get_chat(chat_id)</code></td>
+          <td>Информация о чате/канале/пользователе</td>
+          <td>Chat объект</td>
+        </tr>
+        <tr>
+          <td><code>get_users(user_ids)</code></td>
+          <td>Информация о пользователях по ID или username</td>
+          <td>List[User]</td>
+        </tr>
+        <tr>
+          <td><code>get_messages(chat_id, message_ids)</code></td>
+          <td>Получить конкретные сообщения по ID</td>
+          <td>List[Message]</td>
+        </tr>
+        <tr>
+          <td><code>get_chat_history(chat_id, limit)</code></td>
+          <td>Итератор по истории чата</td>
+          <td>AsyncGenerator[Message]</td>
+        </tr>
+        <tr>
+          <td><code>get_chat_members(chat_id)</code></td>
+          <td>Итератор по участникам группы/канала</td>
+          <td>AsyncGenerator[ChatMember]</td>
+        </tr>
+        <tr>
+          <td><code>search_messages(chat_id, query)</code></td>
+          <td>Поиск по сообщениям в чате</td>
+          <td>AsyncGenerator[Message]</td>
+        </tr>
+        <tr>
+          <td><code>search_global(query)</code></td>
+          <td>Глобальный поиск по всем чатам</td>
+          <td>AsyncGenerator[Message]</td>
+        </tr>
+        <tr>
+          <td><code>get_dialogs()</code></td>
+          <td>Итератор по всем диалогам</td>
+          <td>AsyncGenerator[Dialog]</td>
+        </tr>
+        <tr>
+          <td><code>get_contacts()</code></td>
+          <td>Список всех контактов</td>
+          <td>List[User]</td>
+        </tr>
+        <tr>
+          <td><code>download_media(message)</code></td>
+          <td>Скачать медиа из сообщения</td>
+          <td>str (путь к файлу)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Методы Client — управление группами и каналами</h2>
+
+    <table class="ref-table">
+      <thead><tr><th>Метод</th><th>Описание</th></tr></thead>
+      <tbody>
+        <tr><td><code>join_chat(chat_id)</code></td><td>Вступить в публичный чат/канал по username или invite link</td></tr>
+        <tr><td><code>leave_chat(chat_id)</code></td><td>Покинуть чат или канал</td></tr>
+        <tr><td><code>ban_chat_member(chat_id, user_id)</code></td><td>Забанить пользователя в группе (нужны права)</td></tr>
+        <tr><td><code>unban_chat_member(chat_id, user_id)</code></td><td>Разбанить пользователя</td></tr>
+        <tr><td><code>restrict_chat_member(chat_id, user_id, permissions)</code></td><td>Ограничить права пользователя</td></tr>
+        <tr><td><code>promote_chat_member(chat_id, user_id, privileges)</code></td><td>Назначить администратором</td></tr>
+        <tr><td><code>create_group(title, users)</code></td><td>Создать группу</td></tr>
+        <tr><td><code>create_channel(title, description)</code></td><td>Создать канал</td></tr>
+        <tr><td><code>export_chat_invite_link(chat_id)</code></td><td>Получить/обновить инвайт-ссылку</td></tr>
+        <tr><td><code>set_chat_photo(chat_id, photo)</code></td><td>Изменить фото чата</td></tr>
+        <tr><td><code>set_chat_description(chat_id, description)</code></td><td>Изменить описание чата</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Системные фильтры (filters.*)</h2>
+
+    <table class="ref-table">
+      <thead><tr><th>Фильтр</th><th>Описание</th></tr></thead>
+      <tbody>
+        <tr><td><code>filters.private</code></td><td>Только личные сообщения (личка)</td></tr>
+        <tr><td><code>filters.group</code></td><td>Только сообщения в группах/супергруппах</td></tr>
+        <tr><td><code>filters.channel</code></td><td>Только посты в каналах</td></tr>
+        <tr><td><code>filters.incoming</code></td><td>Только входящие (от других)</td></tr>
+        <tr><td><code>filters.outgoing</code></td><td>Только исходящие (от вас)</td></tr>
+        <tr><td><code>filters.me</code></td><td>Только от вашего аккаунта</td></tr>
+        <tr><td><code>filters.text</code></td><td>Только текстовые сообщения</td></tr>
+        <tr><td><code>filters.photo</code></td><td>Только фото</td></tr>
+        <tr><td><code>filters.video</code></td><td>Только видео</td></tr>
+        <tr><td><code>filters.document</code></td><td>Только документы/файлы</td></tr>
+        <tr><td><code>filters.audio</code></td><td>Только аудиофайлы</td></tr>
+        <tr><td><code>filters.voice</code></td><td>Только голосовые сообщения</td></tr>
+        <tr><td><code>filters.sticker</code></td><td>Только стикеры</td></tr>
+        <tr><td><code>filters.forwarded</code></td><td>Только пересланные сообщения</td></tr>
+        <tr><td><code>filters.reply</code></td><td>Только ответы на сообщения</td></tr>
+        <tr><td><code>filters.mentioned</code></td><td>Где вас упоминают (@username)</td></tr>
+        <tr><td><code>filters.bot</code></td><td>Только от ботов</td></tr>
+        <tr><td><code>filters.user(user_ids)</code></td><td>От конкретных пользователей по ID</td></tr>
+        <tr><td><code>filters.chat(chat_ids)</code></td><td>Из конкретных чатов по ID или username</td></tr>
+        <tr><td><code>filters.regex(pattern)</code></td><td>Текст совпадает с regex-паттерном</td></tr>
+        <tr><td><code>filters.command("cmd")</code></td><td>Сообщение является командой /cmd</td></tr>
+        <tr><td><code>~filters.X</code></td><td>Логическое НЕ (инверсия фильтра)</td></tr>
+        <tr><td><code>filters.A &amp; filters.B</code></td><td>Логическое И (оба фильтра должны совпадать)</td></tr>
+        <tr><td><code>filters.A | filters.B</code></td><td>Логическое ИЛИ (хотя бы один)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Свойства объекта Message</h2>
+
+    <table class="ref-table">
+      <thead><tr><th>Свойство</th><th>Тип</th><th>Описание</th></tr></thead>
+      <tbody>
+        <tr><td><code>.id</code></td><td>int</td><td>ID сообщения в чате</td></tr>
+        <tr><td><code>.text</code></td><td>str | None</td><td>Текст сообщения</td></tr>
+        <tr><td><code>.caption</code></td><td>str | None</td><td>Подпись к медиа</td></tr>
+        <tr><td><code>.date</code></td><td>datetime</td><td>Время отправки</td></tr>
+        <tr><td><code>.from_user</code></td><td>User | None</td><td>Отправитель (None для канальных постов)</td></tr>
+        <tr><td><code>.chat</code></td><td>Chat</td><td>Чат, в котором сообщение</td></tr>
+        <tr><td><code>.reply_to_message</code></td><td>Message | None</td><td>Сообщение, на которое это — ответ</td></tr>
+        <tr><td><code>.forward_from</code></td><td>User | None</td><td>Исходный автор (если переслано)</td></tr>
+        <tr><td><code>.forward_from_chat</code></td><td>Chat | None</td><td>Исходный чат (если переслано)</td></tr>
+        <tr><td><code>.photo</code></td><td>Photo | None</td><td>Фото в сообщении</td></tr>
+        <tr><td><code>.video</code></td><td>Video | None</td><td>Видео в сообщении</td></tr>
+        <tr><td><code>.document</code></td><td>Document | None</td><td>Документ в сообщении</td></tr>
+        <tr><td><code>.voice</code></td><td>Voice | None</td><td>Голосовое сообщение</td></tr>
+        <tr><td><code>.audio</code></td><td>Audio | None</td><td>Аудиофайл</td></tr>
+        <tr><td><code>.sticker</code></td><td>Sticker | None</td><td>Стикер</td></tr>
+        <tr><td><code>.views</code></td><td>int | None</td><td>Просмотры (для канальных постов)</td></tr>
+        <tr><td><code>.forwards</code></td><td>int | None</td><td>Количество репостов</td></tr>
+        <tr><td><code>.reactions</code></td><td>MessageReactions | None</td><td>Реакции на сообщение</td></tr>
+        <tr><td><code>.edit_date</code></td><td>datetime | None</td><td>Время последнего редактирования</td></tr>
+        <tr><td><code>.pinned</code></td><td>bool</td><td>Закреплено ли сообщение</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Методы объекта Message</h2>
+
+    <table class="ref-table">
+      <thead><tr><th>Метод</th><th>Описание</th></tr></thead>
+      <tbody>
+        <tr><td><code>await msg.reply(text)</code></td><td>Ответить на сообщение</td></tr>
+        <tr><td><code>await msg.reply_photo(photo)</code></td><td>Ответить фото</td></tr>
+        <tr><td><code>await msg.reply_document(doc)</code></td><td>Ответить файлом</td></tr>
+        <tr><td><code>await msg.forward(chat_id)</code></td><td>Переслать сообщение в чат</td></tr>
+        <tr><td><code>await msg.copy(chat_id)</code></td><td>Скопировать (без "переслано от")</td></tr>
+        <tr><td><code>await msg.delete()</code></td><td>Удалить сообщение</td></tr>
+        <tr><td><code>await msg.pin()</code></td><td>Закрепить сообщение</td></tr>
+        <tr><td><code>await msg.react(emoji)</code></td><td>Поставить реакцию</td></tr>
+        <tr><td><code>await msg.download(path)</code></td><td>Скачать медиа из сообщения</td></tr>
+        <tr><td><code>await msg.edit_text(text)</code></td><td>Отредактировать своё сообщение</td></tr>
+        <tr><td><code>msg.link</code></td><td>Прямая ссылка на сообщение</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Типы Chat Actions (статусы "печатает...")</h2>
+
+    <table class="ref-table">
+      <thead><tr><th>Константа</th><th>Отображается пользователю</th></tr></thead>
+      <tbody>
+        <tr><td><code>"typing"</code></td><td>печатает сообщение...</td></tr>
+        <tr><td><code>"upload_photo"</code></td><td>отправляет фото...</td></tr>
+        <tr><td><code>"record_video"</code></td><td>записывает видео...</td></tr>
+        <tr><td><code>"upload_video"</code></td><td>отправляет видео...</td></tr>
+        <tr><td><code>"record_audio"</code></td><td>записывает голосовое...</td></tr>
+        <tr><td><code>"upload_audio"</code></td><td>отправляет аудио...</td></tr>
+        <tr><td><code>"upload_document"</code></td><td>отправляет файл...</td></tr>
+        <tr><td><code>"choose_sticker"</code></td><td>выбирает стикер...</td></tr>
+        <tr><td><code>"find_location"</code></td><td>выбирает геопозицию...</td></tr>
+        <tr><td><code>"cancel"</code></td><td>убрать статус</td></tr>
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     РАЗДЕЛ 2: РЕЦЕПТЫ КОДА
+══════════════════════════════════════════════════════════════════ -->
+<div id="recipes" class="section">
+  <div class="section-header">
+    <span class="section-eyebrow">Раздел 2</span>
+    <h2 class="section-title">30+ Рецептов кода</h2>
+    <p class="section-desc">Готовые решения для типичных задач. Копируйте и адаптируйте.</p>
+  </div>
+
+  <div class="prose">
+
+    <!-- РЕЦЕПТ 1 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 01 — Скачать все медиа из чата</div>
+      <div class="recipe-desc">Итерируемся по истории чата и скачиваем все фото и видео в папку.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="kw">import</span> os<br>
+<br>
+<span class="kw">async def</span> <span class="fn">download_all_media</span>(client, chat_id, save_dir=<span class="str">"./media"</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;os.<span class="fn">makedirs</span>(save_dir, exist_ok=<span class="kw">True</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">count</span> = <span class="num">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async for</span> msg <span class="kw">in</span> client.<span class="fn">get_chat_history</span>(chat_id):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> msg.photo <span class="kw">or</span> msg.video <span class="kw">or</span> msg.document:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;path = <span class="kw">await</span> msg.<span class="fn">download</span>(file_name=os.<span class="fn">path.join</span>(save_dir, <span class="str">""</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> path: count += <span class="num">1</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="num">0.5</span>)  <span class="cm"># не спешим</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> count
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 2 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 02 — Отправить сообщение с inline-кнопками</div>
+      <div class="recipe-desc">Создать интерактивное сообщение с кнопками для подтверждения или выбора.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="kw">from</span> pyrogram.types <span class="kw">import</span> InlineKeyboardMarkup, InlineKeyboardButton<br>
+<br>
+<span class="kw">async def</span> <span class="fn">send_with_buttons</span>(client, chat_id, text):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">keyboard</span> = InlineKeyboardMarkup([<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[InlineKeyboardButton(<span class="str">"✅ Да"</span>, callback_data=<span class="str">"confirm_yes"</span>),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;InlineKeyboardButton(<span class="str">"❌ Нет"</span>, callback_data=<span class="str">"confirm_no"</span>)],<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[InlineKeyboardButton(<span class="str">"🔗 Ссылка"</span>, url=<span class="str">"https://t.me/leviathan"</span>)]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(chat_id, text, reply_markup=keyboard)<br>
+<br>
+<span class="cm"># Обработчик нажатия кнопки</span><br>
+<span class="dec">@app.on_callback_query</span>(filters.regex(<span class="str">r"^confirm_"</span>))<br>
+<span class="kw">async def</span> <span class="fn">on_button</span>(client, query):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> query.<span class="fn">answer</span>()  <span class="cm"># убрать "загрузка" на кнопке</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> query.data == <span class="str">"confirm_yes"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> query.message.<span class="fn">edit_text</span>(<span class="str">"✅ Подтверждено!"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">else</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> query.message.<span class="fn">edit_text</span>(<span class="str">"❌ Отменено."</span>)
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 3 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 03 — Получить все диалоги и классифицировать</div>
+      <div class="recipe-desc">Пройтись по всем диалогам, разделить на личку / группы / каналы.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="kw">async def</span> <span class="fn">classify_dialogs</span>(client):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">result</span> = {<span class="str">"private"</span>: [], <span class="str">"groups"</span>: [], <span class="str">"channels"</span>: []}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async for</span> dialog <span class="kw">in</span> client.<span class="fn">get_dialogs</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">chat</span> = dialog.chat<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> chat.type.name == <span class="str">"PRIVATE"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result[<span class="str">"private"</span>].<span class="fn">append</span>({<span class="str">"id"</span>: chat.id, <span class="str">"name"</span>: chat.first_name})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">elif</span> chat.type.name <span class="kw">in</span> (<span class="str">"GROUP"</span>, <span class="str">"SUPERGROUP"</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result[<span class="str">"groups"</span>].<span class="fn">append</span>({<span class="str">"id"</span>: chat.id, <span class="str">"title"</span>: chat.title})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">elif</span> chat.type.name == <span class="str">"CHANNEL"</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result[<span class="str">"channels"</span>].<span class="fn">append</span>({<span class="str">"id"</span>: chat.id, <span class="str">"title"</span>: chat.title, <span class="str">"username"</span>: chat.username})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> result
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 4 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 04 — Поиск по истории чата</div>
+      <div class="recipe-desc">Найти все сообщения, содержащие ключевое слово, за последние N дней.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime, timedelta<br>
+<br>
+<span class="kw">async def</span> <span class="fn">search_chat_history</span>(client, chat_id, keyword, days=<span class="num">30</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">cutoff</span> = datetime.<span class="fn">now</span>() - timedelta(days=days)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">found</span> = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async for</span> msg <span class="kw">in</span> client.<span class="fn">search_messages</span>(chat_id, query=keyword):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> msg.date.replace(tzinfo=<span class="kw">None</span>) < cutoff: <span class="kw">break</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;found.<span class="fn">append</span>({<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"date"</span>: msg.date, <span class="str">"text"</span>: msg.text,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"link"</span>: msg.link, <span class="str">"views"</span>: msg.views<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;})<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> found
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 5 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 05 — Отправить форматированное сообщение (HTML)</div>
+      <div class="recipe-desc">Telegram поддерживает HTML-разметку в сообщениях. Используем её для форматирования.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="cm"># Telegram поддерживает: bold, italic, code, pre, a, spoiler</span><br>
+<span class="var">html_text</span> = <span class="str">"""<br>
+&lt;b&gt;Заголовок отчёта&lt;/b&gt;<br>
+<br>
+📊 &lt;b&gt;Статистика за неделю:&lt;/b&gt;<br>
+• Событий обработано: &lt;code&gt;1,247&lt;/code&gt;<br>
+• Лидов найдено: &lt;code&gt;23&lt;/code&gt;<br>
+• Ошибок: &lt;code&gt;0&lt;/code&gt;<br>
+<br>
+&lt;i&gt;Агент работает стабильно&lt;/i&gt; ✅<br>
+&lt;a href="https://t.me/leviathan"&gt;Открыть панель&lt;/a&gt;<br>
+"""</span><br>
+<br>
+<span class="kw">await</span> client.<span class="fn">send_message</span>(chat_id, html_text, parse_mode=<span class="str">"html"</span>)
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 6 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 06 — Транскрибировать голосовое через Whisper</div>
+      <div class="recipe-desc">Скачать голосовое сообщение и получить его текст через OpenAI Whisper API.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · Whisper API</span></div>
+        <div class="code-body">
+<span class="kw">import</span> openai, tempfile, os<br>
+<br>
+<span class="var">openai_client</span> = openai.AsyncOpenAI(api_key=os.<span class="fn">getenv</span>(<span class="str">"OPENAI_API_KEY"</span>))<br>
+<br>
+<span class="kw">async def</span> <span class="fn">transcribe_voice</span>(client, message) -> str:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> (message.voice <span class="kw">or</span> message.audio): <span class="kw">return</span> <span class="str">""</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Скачиваем во временный файл</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">tmp</span> = tempfile.<span class="fn">mktemp</span>(suffix=<span class="str">".ogg"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">download</span>(file_name=tmp)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">try</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> open(tmp, <span class="str">"rb"</span>) <span class="kw">as</span> audio_file:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">result</span> = <span class="kw">await</span> openai_client.audio.transcriptions.<span class="fn">create</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;model=<span class="str">"whisper-1"</span>, file=audio_file, language=<span class="str">"ru"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> result.text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">finally</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;os.<span class="fn">unlink</span>(tmp)  <span class="cm"># удалить временный файл</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 7 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 07 — Мониторинг нескольких каналов параллельно</div>
+      <div class="recipe-desc">Один агент обрабатывает посты из любого количества каналов одновременно.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="cm"># Список каналов — добавляйте сколько угодно</span><br>
+<span class="var">CHANNELS_TO_MONITOR</span> = [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"@durov"</span>, <span class="str">"@telegram"</span>, <span class="str">"@python_ru"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="num">-1001234567890</span>,  <span class="cm"># приватный канал по ID</span><br>
+]<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.channel <span class="op">&amp;</span> filters.chat(<span class="var">CHANNELS_TO_MONITOR</span>))<br>
+<span class="kw">async def</span> <span class="fn">monitor_channels</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">info</span>(<span class="str">f"[{message.chat.title}] {message.text[:100]}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Обрабатываем пост: аналитика, ИИ, сохранение...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 8 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 08 — Создать приватный канал и отправить в него</div>
+      <div class="recipe-desc">Программно создать канал и использовать его как личный inbox агента.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="kw">async def</span> <span class="fn">setup_agent_inbox</span>(client):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Создаём канал для уведомлений агента</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">channel</span> = <span class="kw">await</span> client.<span class="fn">create_channel</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;title=<span class="str">"🤖 Agent Notifications"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;description=<span class="str">"Личный канал агента. Не удалять."</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">info</span>(<span class="str">f"Создан канал: {channel.id}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> channel.id  <span class="cm"># сохрани этот ID в конфиг</span><br>
+<br>
+<span class="cm"># Отправить в канал агента</span><br>
+<span class="var">AGENT_INBOX</span> = <span class="num">-1009876543210</span>  <span class="cm"># ID созданного канала</span><br>
+<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="var">AGENT_INBOX</span>, <span class="str">"🔔 Агент запущен!"</span>)
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 9 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 09 — Получить статистику канала (охваты и участники)</div>
+      <div class="recipe-desc">Собрать базовые метрики канала: участники, последние просмотры, реакции.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="kw">async def</span> <span class="fn">get_channel_stats</span>(client, channel_id, posts_to_check=<span class="num">20</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">chat</span> = <span class="kw">await</span> client.<span class="fn">get_chat</span>(channel_id)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">members</span> = chat.members_count <span class="kw">or</span> <span class="num">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">views_list</span>, <span class="var">reactions_list</span> = [], []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">count</span> = <span class="num">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async for</span> msg <span class="kw">in</span> client.<span class="fn">get_chat_history</span>(channel_id, limit=posts_to_check):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> msg.views: views_list.<span class="fn">append</span>(msg.views)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> msg.reactions:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">total_r</span> = sum(r.count <span class="kw">for</span> r <span class="kw">in</span> msg.reactions.reactions)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;reactions_list.<span class="fn">append</span>(total_r)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;count += <span class="num">1</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">avg_views</span> = sum(views_list) // max(len(views_list), <span class="num">1</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">avg_reactions</span> = sum(reactions_list) // max(len(reactions_list), <span class="num">1</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">err</span> = round(avg_reactions / max(avg_views, <span class="num">1</span>) * <span class="num">100</span>, <span class="num">2</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"title"</span>: chat.title,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"members"</span>: members,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"avg_views"</span>: avg_views,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"avg_reactions"</span>: avg_reactions,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"err_pct"</span>: err<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 10 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 10 — Умная задержка между сообщениями (human-like delay)</div>
+      <div class="recipe-desc">Имитация реального пользователя: задержка пропорциональна длине сообщения.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="kw">import</span> random<br>
+<br>
+<span class="kw">async def</span> <span class="fn">human_send</span>(client, chat_id, text):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Показать "печатает" пропорционально длине текста</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">typing_time</span> = min(len(text) / <span class="num">50</span>, <span class="num">8</span>)  <span class="cm"># макс 8 секунд</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">typing_time</span> += random.<span class="fn">uniform</span>(<span class="num">0.5</span>, <span class="num">1.5</span>)  <span class="cm"># небольшой рандом</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_chat_action</span>(chat_id, <span class="str">"typing"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(typing_time)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return await</span> client.<span class="fn">send_message</span>(chat_id, text)
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 11 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 11 — Автоматический репост с комментарием</div>
+      <div class="recipe-desc">Мониторить канал и репостить в другой канал с автогенерацией комментария через ИИ.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="var">SOURCE_CHANNEL</span> = <span class="str">"@news_source"</span><br>
+<span class="var">TARGET_CHANNEL</span> = <span class="str">"@my_channel"</span><br>
+<br>
+<span class="dec">@app.on_message</span>(filters.channel <span class="op">&amp;</span> filters.chat(<span class="var">SOURCE_CHANNEL</span>))<br>
+<span class="kw">async def</span> <span class="fn">auto_repost</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if not</span> message.text <span class="kw">or</span> len(message.text) < <span class="num">100</span>: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Генерируем авторский комментарий</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">comment</span> = model.<span class="fn">generate_content</span>(<span class="str">f"""<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Напиши короткий (2-3 предложения) авторский комментарий к новости.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Стиль: экспертный, немного ироничный. Без заголовка.<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Новость: {message.text[:1000]}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"""</span>).text<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Репостим оригинал + добавляем комментарий</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">copy</span>(<span class="var">TARGET_CHANNEL</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="num">2</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(<span class="var">TARGET_CHANNEL</span>, <span class="str">f"💬 &lt;b&gt;Мнение:&lt;/b&gt;\n{comment}"</span>, parse_mode=<span class="str">"html"</span>)
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 12 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 12 — Экспорт истории переписки в JSON</div>
+      <div class="recipe-desc">Сохранить всю переписку с человеком или чат в структурированный JSON-файл.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python</span></div>
+        <div class="code-body">
+<span class="kw">import</span> json<br>
+<br>
+<span class="kw">async def</span> <span class="fn">export_chat_to_json</span>(client, chat_id, output_file=<span class="str">"export.json"</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">messages</span> = []<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async for</span> msg <span class="kw">in</span> client.<span class="fn">get_chat_history</span>(chat_id):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">entry</span> = {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"id"</span>: msg.id,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"date"</span>: msg.date.<span class="fn">isoformat</span>(),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"from_me"</span>: msg.from_user.is_self <span class="kw">if</span> msg.from_user <span class="kw">else</span> <span class="kw">False</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"sender"</span>: msg.from_user.first_name <span class="kw">if</span> msg.from_user <span class="kw">else</span> <span class="str">"channel"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"text"</span>: msg.text <span class="kw">or</span> msg.caption <span class="kw">or</span> <span class="str">""</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"media_type"</span>: <span class="str">"photo"</span> <span class="kw">if</span> msg.photo <span class="kw">else</span> (<span class="str">"voice"</span> <span class="kw">if</span> msg.voice <span class="kw">else</span> <span class="kw">None</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;messages.<span class="fn">append</span>(entry)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;messages.<span class="fn">reverse</span>()  <span class="cm"># хронологический порядок</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> open(output_file, <span class="str">"w"</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;json.<span class="fn">dump</span>(messages, f, ensure_ascii=<span class="kw">False</span>, indent=<span class="num">2</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> len(messages)
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 13 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 13 — Webhook-сервер для приёма внешних событий</div>
+      <div class="recipe-desc">FastAPI сервер принимает webhook и пересылает уведомления в Telegram.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · FastAPI + Pyrogram</span></div>
+        <div class="code-body">
+<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, Request<br>
+<span class="kw">import</span> uvicorn, asyncio<br>
+<br>
+<span class="var">web</span> = FastAPI()<br>
+<span class="var">tg_app</span> = Client(<span class="str">"my_account"</span>, api_id=<span class="var">API_ID</span>, api_hash=<span class="var">API_HASH</span>)<br>
+<br>
+<span class="dec">@web.post</span>(<span class="str">"/webhook"</span>)<br>
+<span class="kw">async def</span> <span class="fn">handle_webhook</span>(request: Request):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">data</span> = <span class="kw">await</span> request.<span class="fn">json</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Пересылаем уведомление в Telegram</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">message</span> = <span class="str">f"🔔 Webhook: {data.get('event', 'unknown')}\n{str(data)[:300]}"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> tg_app.<span class="fn">send_message</span>(<span class="str">"me"</span>, message)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> {<span class="str">"ok"</span>: <span class="kw">True</span>}<br>
+<br>
+<span class="kw">async def</span> <span class="fn">main</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> tg_app.<span class="fn">start</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;config = uvicorn.Config(web, host=<span class="str">"0.0.0.0"</span>, port=<span class="num">8080</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> uvicorn.Server(config).<span class="fn">serve</span>()
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 14 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 14 — Умный менеджер нескольких Pyrogram-клиентов</div>
+      <div class="recipe-desc">Запуск и управление несколькими аккаунтами в одном процессе.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · Multi-account Manager</span></div>
+        <div class="code-body">
+<span class="kw">class</span> <span class="cls">MultiAccountManager</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self, accounts: list):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># accounts = [{"name": "acc1", "api_id": ..., "api_hash": ...}]</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">clients</span> = {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;acc[<span class="str">"name"</span>]: Client(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;acc[<span class="str">"name"</span>], api_id=acc[<span class="str">"api_id"</span>], api_hash=acc[<span class="str">"api_hash"</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) <span class="kw">for</span> acc <span class="kw">in</span> accounts<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">start_all</span>(self):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">gather</span>(*[c.<span class="fn">start</span>() <span class="kw">for</span> c <span class="kw">in</span> self.clients.<span class="fn">values</span>()])<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">broadcast</span>(self, chat_id, text):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Отправить от всех аккаунтов с задержкой</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> name, client <span class="kw">in</span> self.clients.<span class="fn">items</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_message</span>(chat_id, text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="num">2</span>)
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 15 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 15 — Генерация PDF-отчёта и отправка в Telegram</div>
+      <div class="recipe-desc">Создать PDF-файл с данными и отправить его как документ.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · reportlab PDF</span></div>
+        <div class="code-body">
+<span class="kw">from</span> reportlab.pdfgen <span class="kw">import</span> canvas<br>
+<span class="kw">from</span> reportlab.lib.pagesizes <span class="kw">import</span> A4<br>
+<span class="kw">import</span> tempfile<br>
+<br>
+<span class="kw">async def</span> <span class="fn">send_pdf_report</span>(client, chat_id, title, data_rows):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">tmp</span> = tempfile.<span class="fn">mktemp</span>(suffix=<span class="str">".pdf"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">c</span> = canvas.Canvas(tmp, pagesize=A4)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;c.<span class="fn">setFont</span>(<span class="str">"Helvetica-Bold"</span>, <span class="num">18</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;c.<span class="fn">drawString</span>(<span class="num">72</span>, <span class="num">780</span>, title)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;c.<span class="fn">setFont</span>(<span class="str">"Helvetica"</span>, <span class="num">12</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">y</span> = <span class="num">740</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> row <span class="kw">in</span> data_rows:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c.<span class="fn">drawString</span>(<span class="num">72</span>, y, row)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;y -= <span class="num">20</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> y < <span class="num">100</span>: c.<span class="fn">showPage</span>(); y = <span class="num">780</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;c.<span class="fn">save</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> client.<span class="fn">send_document</span>(chat_id, tmp, caption=title)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;os.<span class="fn">unlink</span>(tmp)
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТ 16 -->
+    <div class="recipe">
+      <div class="recipe-title">Рецепт 16 — Telegram как key-value хранилище</div>
+      <div class="recipe-desc">Хранить данные как сообщения в приватном канале. Обновлять через редактирование.</div>
+      <div class="code-block">
+        <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · TG Storage</span></div>
+        <div class="code-body">
+<span class="kw">class</span> <span class="cls">TelegramKV</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self, client, storage_chat_id):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">client</span> = client<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">chat</span> = storage_chat_id<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">index</span> = {}  <span class="cm"># {key: message_id}</span><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">set</span>(self, key: str, value: str):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">content</span> = <span class="str">f"KEY:{key}\n{value}"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> key <span class="kw">in</span> self.index:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> self.client.<span class="fn">edit_message_text</span>(self.chat, self.index[key], content)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">else</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">msg</span> = <span class="kw">await</span> self.client.<span class="fn">send_message</span>(self.chat, content)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.index[key] = msg.id<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">get</span>(self, key: str) -> str | None:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> key <span class="kw">not in</span> self.index: <span class="kw">return</span> <span class="kw">None</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">msg</span> = <span class="kw">await</span> self.client.<span class="fn">get_messages</span>(self.chat, self.index[key])<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> msg.text.<span class="fn">split</span>(<span class="str">"\n"</span>, <span class="num">1</span>)[<span class="num">1</span>] <span class="kw">if</span> msg.text <span class="kw">else</span> <span class="kw">None</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- РЕЦЕПТЫ 17–30 краткие -->
+    <div class="callout info">
+      <div class="callout-title">📚 Рецепты 17–30 — краткий список</div>
+      <p>Следующие рецепты приведены в виде концептуального описания. Полный код — в основной книге (соответствующая глава) или можно реализовать на основе выше изученных паттернов.</p>
+    </div>
+
+    <ul>
+      <li><strong>Рецепт 17:</strong> Парсинг участников группы с их последней активностью (когда были онлайн) — через get_chat_members + get_users.</li>
+      <li><strong>Рецепт 18:</strong> Авто-модерация с белым списком — разрешить сообщения только от пользователей из whitelist, остальных удалять.</li>
+      <li><strong>Рецепт 19:</strong> Цепочка вопрос-ответ для квалификации лидов — FSM (конечный автомат) с сохранением состояния в Redis.</li>
+      <li><strong>Рецепт 20:</strong> Мониторинг онлайн-статуса пользователя — через on_user_status с записью в базу для анализа паттернов активности.</li>
+      <li><strong>Рецепт 21:</strong> Автоматическое создание опросов по расписанию — send_poll с динамически генерируемыми вариантами через ИИ.</li>
+      <li><strong>Рецепт 22:</strong> Клон-постер с рерайтом — берёт пост из источника, переписывает через ИИ, публикует в свой канал.</li>
+      <li><strong>Рецепт 23:</strong> Агрегатор цен с алертом — мониторит торговые каналы, парсит JSON, сравнивает с историческими данными.</li>
+      <li><strong>Рецепт 24:</strong> Backup-агент — каждую ночь архивирует БД и сессию в приватный канал (Telegram как S3).</li>
+      <li><strong>Рецепт 25:</strong> GitHub-интеграция — /deploy команда → git pull + restart сервиса + отчёт о деплое в Telegram.</li>
+      <li><strong>Рецепт 26:</strong> Авто-ответы на типовые вопросы — база FAQ + косинусное сходство эмбеддингов для подбора ответа.</li>
+      <li><strong>Рецепт 27:</strong> Детектор дублированного контента — хеширование текстов, алерт если пост уже публиковался.</li>
+      <li><strong>Rецепт 28:</strong> Агент-секундомер — /start и /stop команды для трекинга рабочего времени по проектам.</li>
+      <li><strong>Рецепт 29:</strong> Форвард-фильтр — пересылать только посты с определённым уровнем вовлечённости (views/members > X%).</li>
+      <li><strong>Рецепт 30:</strong> Telegram → Notion sync — новые заметки из Saved Messages автоматически появляются в Notion-базе данных.</li>
+    </ul>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     РАЗДЕЛ 3: ПРАКТИЧЕСКИЕ УПРАЖНЕНИЯ
+══════════════════════════════════════════════════════════════════ -->
+<div id="exercises" class="section">
+  <div class="section-header">
+    <span class="section-eyebrow">Раздел 3</span>
+    <h2 class="section-title">Практические упражнения</h2>
+    <p class="section-desc">15 упражнений от простого к сложному. Каждое закрепляет конкретный навык.</p>
+  </div>
+
+  <div class="prose">
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-01</span>
+        <div class="exercise-title">Hello, Agent! — первый запуск</div>
+        <span class="exercise-diff">⭐ Начальный</span>
+      </div>
+      <div class="exercise-body">
+        <p>Настройте базовое окружение и запустите агента, который отвечает на ваши сообщения в "Избранное".</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Задание</div>
+          <p>Создайте агент, который при получении слова "привет" в Saved Messages отвечает "Привет! Агент запущен и работает в [текущее время]."</p>
+        </div>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Навыки</div>
+          <p>Client, filters.me, filters.chat("me"), message.reply(), datetime.now()</p>
+        </div>
+        <div class="code-block">
+          <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Решение</span></div>
+          <div class="code-body">
+<span class="dec">@app.on_message</span>(filters.me <span class="op">&amp;</span> filters.chat(<span class="str">"me"</span>) <span class="op">&amp;</span> filters.regex(<span class="str">r"(?i)привет"</span>))<br>
+<span class="kw">async def</span> <span class="fn">hello_agent</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">from</span> datetime <span class="kw">import</span> datetime<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(<span class="str">f"Привет! Агент работает. Время: {datetime.now():%H:%M:%S}"</span>)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-02</span>
+        <div class="exercise-title">Логгер входящих сообщений</div>
+        <span class="exercise-diff">⭐ Начальный</span>
+      </div>
+      <div class="exercise-body">
+        <p>Создайте агент-логгер, который записывает все входящие личные сообщения в текстовый файл.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Задание</div>
+          <p>Логируйте: дата/время, имя отправителя, username, первые 100 символов текста. Каждая запись — отдельная строка в CSV-формате.</p>
+        </div>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Усложнение</div>
+          <p>Добавьте ротацию логов: каждый день создаётся новый файл с датой в имени.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Решение</span></div>
+          <div class="code-body">
+<span class="kw">import</span> csv<br>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime, date<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.private <span class="op">&amp;</span> filters.incoming <span class="op">&amp;</span> <span class="op">~</span>filters.me)<br>
+<span class="kw">async def</span> <span class="fn">log_message</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">filename</span> = <span class="str">f"log_{date.today()}.csv"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> open(filename, <span class="str">"a"</span>, newline=<span class="str">""</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">writer</span> = csv.writer(f)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;writer.writerow([<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;datetime.<span class="fn">now</span>().<span class="fn">isoformat</span>(),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;message.from_user.first_name,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;message.from_user.username <span class="kw">or</span> <span class="str">""</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(message.text <span class="kw">or</span> <span class="str">""</span>)[:<span class="num">100</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-03</span>
+        <div class="exercise-title">Ежедневный дайджест активности</div>
+        <span class="exercise-diff">⭐⭐ Средний</span>
+      </div>
+      <div class="exercise-body">
+        <p>Агент собирает статистику за день и в 21:00 присылает отчёт: сколько сообщений получено, от кого больше всего, ключевые темы.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Задание</div>
+          <p>Реализуйте счётчик входящих сообщений по sender. В 21:00 через APScheduler — отправить топ-5 по количеству сообщений с суммарным числом и примерными темами через ИИ.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-04</span>
+        <div class="exercise-title">Умный автоответчик с режимами</div>
+        <span class="exercise-diff">⭐⭐ Средний</span>
+      </div>
+      <div class="exercise-body">
+        <p>Автоответчик с тремя режимами: OFF, BRIEF (короткий ответ), FULL (развёрнутый ответ через ИИ). Переключение командой в Saved Messages.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Задание</div>
+          <p>Команды в Saved Messages: /mode off, /mode brief, /mode full. Статус режима сохраняется в переменной. VIP-список из whitelist отвечает всегда, не зависимо от режима.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Скелет решения</span></div>
+          <div class="code-body">
+<span class="var">MODE</span> = <span class="str">"off"</span>  <span class="cm"># "off" | "brief" | "full"</span><br>
+<span class="var">VIP</span> = {<span class="num">123456789</span>}  <span class="cm"># ID важных контактов — не трогать</span><br>
+<br>
+<span class="dec">@app.on_message</span>(filters.me <span class="op">&amp;</span> filters.chat(<span class="str">"me"</span>) <span class="op">&amp;</span> filters.regex(<span class="str">r"^/mode"</span>))<br>
+<span class="kw">async def</span> <span class="fn">set_mode</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">global</span> MODE<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">parts</span> = message.text.<span class="fn">split</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> len(parts) == <span class="num">2</span> <span class="kw">and</span> parts[<span class="num">1</span>] <span class="kw">in</span> (<span class="str">"off"</span>, <span class="str">"brief"</span>, <span class="str">"full"</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;MODE = parts[<span class="num">1</span>]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(<span class="str">f"✅ Режим: {MODE}"</span>)<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.private <span class="op">&amp;</span> filters.incoming <span class="op">&amp;</span> <span class="op">~</span>filters.me)<br>
+<span class="kw">async def</span> <span class="fn">auto_reply</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> MODE == <span class="str">"off"</span>: <span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> message.from_user.id <span class="kw">in</span> VIP: <span class="kw">return</span>  <span class="cm"># VIP — сами отвечаем</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># TODO: реализовать brief и full режимы</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-05</span>
+        <div class="exercise-title">Мониторинг канала конкурента</div>
+        <span class="exercise-diff">⭐⭐ Средний</span>
+      </div>
+      <div class="exercise-body">
+        <p>Подпишитесь на 3 канала конкурентов и получайте уведомления с краткими резюме когда выходит новый пост с вовлечённостью выше среднего.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Задание</div>
+          <p>Для каждого канала рассчитывайте скользящее среднее просмотров. Если новый пост набирает более 150% от среднего за 2 часа — отправляйте алерт с резюме через ИИ.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-06</span>
+        <div class="exercise-title">Личный task manager в Saved Messages</div>
+        <span class="exercise-diff">⭐⭐ Средний</span>
+      </div>
+      <div class="exercise-body">
+        <p>Полноценный таск-менеджер через команды в Saved Messages с SQLite хранилищем и напоминаниями.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Команды для реализации</div>
+          <p>/add [задача] — добавить · /list — показать открытые · /done [N] — закрыть · /stats — статистика недели</p>
+        </div>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Усложнение</div>
+          <p>Добавьте парсинг дат через регулярные выражения: "напомни в пятницу в 14:00" → автоматическое напоминание через APScheduler.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-07</span>
+        <div class="exercise-title">Скрапер вакансий с фильтром</div>
+        <span class="exercise-diff">⭐⭐ Средний</span>
+      </div>
+      <div class="exercise-body">
+        <p>Мониторить 5 каналов с вакансиями и присылать только те, которые соответствуют вашим критериям (стек, уровень зарплаты, формат).</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Критерии фильтрации</div>
+          <p>Python / FastAPI / remote / от 150к руб. Используйте ИИ для оценки соответствия и генерации краткого резюме вакансии.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-08</span>
+        <div class="exercise-title">Семантический поиск по архиву</div>
+        <span class="exercise-diff">⭐⭐⭐ Сложный</span>
+      </div>
+      <div class="exercise-body">
+        <p>Создайте полноценный архив знаний: всё что пересылаете в Saved Messages — сохраняется в ChromaDB. Команда /search [запрос] — возвращает 5 релевантных записей по смыслу.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Технологии</div>
+          <p>ChromaDB · sentence-transformers · paraphrase-multilingual-MiniLM-L12-v2 · Gemini для финального резюме результатов</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-09</span>
+        <div class="exercise-title">CRM в двух командах</div>
+        <span class="exercise-diff">⭐⭐⭐ Сложный</span>
+      </div>
+      <div class="exercise-body">
+        <p>Минималистичная CRM система: /client @username [заметка] — создать/обновить запись · /pipeline — показать воронку</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Структура БД</div>
+          <p>Таблицы: clients (id, username, name, status, notes, created_at), interactions (client_id, date, note). Статусы: prospect → contacted → proposal → closed_won → closed_lost</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-10</span>
+        <div class="exercise-title">Мониторинг сервера + Telegram алерты</div>
+        <span class="exercise-diff">⭐⭐ Средний</span>
+      </div>
+      <div class="exercise-body">
+        <p>Агент каждые 5 минут проверяет CPU, RAM, диск и доступность сайта. При превышении порогов — немедленный алерт в Telegram с рекомендациями по действию.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Команды управления сервером</div>
+          <p>/status — текущие метрики · /restart [service] — перезапустить сервис · /logs [service] — последние 50 строк лога</p>
+        </div>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Безопасность</div>
+          <p>Команды принимаются ТОЛЬКО от вашего user_id. Whitelist обязателен!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-11</span>
+        <div class="exercise-title">Детектор трендов с rolling window</div>
+        <span class="exercise-diff">⭐⭐⭐ Сложный</span>
+      </div>
+      <div class="exercise-body">
+        <p>Система раннего обнаружения трендов: мониторит 20+ каналов, извлекает ключевые темы через ИИ, строит статистику упоминаний и алертит при аномальном росте.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Алгоритм</div>
+          <p>Скользящее окно 6 часов. Если тема упоминается в 3х+ каналах И рост x3 за последние 6 часов vs предыдущие 6 — это тренд. Алерт с топ-5 источников.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-12</span>
+        <div class="exercise-title">Агент-куратор контента для канала</div>
+        <span class="exercise-diff">⭐⭐⭐ Сложный</span>
+      </div>
+      <div class="exercise-body">
+        <p>Агент мониторит 10 каналов-источников, отбирает лучшие посты (top 10% по вовлечённости), рерайтит через ИИ в ваш стиль и ставит в очередь публикации. Вы одобряете одним нажатием кнопки.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Компоненты</div>
+          <p>Мониторинг источников · оценка вовлечённости · ИИ-рерайт · очередь публикации в SQLite · inline-кнопки для approve/reject</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-13</span>
+        <div class="exercise-title">Многоагентная система: оркестратор + исполнители</div>
+        <span class="exercise-diff">⭐⭐⭐ Эксперт</span>
+      </div>
+      <div class="exercise-body">
+        <p>Реализуйте систему из трёх агентов: Оркестратор принимает высокоуровневые задачи от вас, декомпозирует их и делегирует Агенту-исследователю и Агенту-писателю. Финальный результат возвращается вам.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Пример использования</div>
+          <p>Вы пишете: "Напиши аналитику по рынку Python-разработчиков в СНГ". Оркестратор: 1) поручает исследователю собрать данные из каналов 2) передаёт данные писателю 3) отправляет вам отчёт.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-14</span>
+        <div class="exercise-title">Система подписки с автоматическим биллингом</div>
+        <span class="exercise-diff">⭐⭐⭐ Эксперт</span>
+      </div>
+      <div class="exercise-body">
+        <p>Полная система монетизации: пользователь платит через Telegram Payments, агент добавляет его в закрытый канал, через 30 дней напоминает о продлении, при неоплате — удаляет доступ.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Компоненты</div>
+          <p>Telegram Payments API · InviteLink с лимитом · Планировщик (APScheduler) для проверки сроков · SQLite для трекинга подписок · автоматические invoice</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX-15</span>
+        <div class="exercise-title">Цифровой двойник — прототип</div>
+        <span class="exercise-diff">⭐⭐⭐ Эксперт</span>
+      </div>
+      <div class="exercise-body">
+        <p>Создайте прототип цифрового двойника: агент обучается на вашей переписке через few-shot learning и отвечает на входящие от незнакомых людей в вашем стиле.</p>
+        <div class="exercise-task">
+          <div class="exercise-task-label">Shadow режим (обязателен для начала)</div>
+          <p>Первые 2 недели: агент генерирует ответы, но отправляет их ВАМ (не отправителю) для проверки. Вы оцениваете: 👍 хорошо / 👎 плохо. Только после 50+ одобрений — включить реальную отправку для выбранной категории диалогов.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     РАЗДЕЛ 4: ПРОДВИНУТЫЕ ПАТТЕРНЫ
+══════════════════════════════════════════════════════════════════ -->
+<div id="patterns" class="section">
+  <div class="section-header">
+    <span class="section-eyebrow">Раздел 4</span>
+    <h2 class="section-title">Продвинутые паттерны</h2>
+    <p class="section-desc">Архитектурные решения для масштабируемых агентных систем.</p>
+  </div>
+
+  <div class="prose">
+
+    <h2>Паттерн: Event Bus через asyncio.Queue</h2>
+    <p>Когда агентов несколько и они должны общаться между собой — используйте очередь событий вместо прямых вызовов.</p>
+
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · Event Bus</span></div>
+      <div class="code-body">
+<span class="kw">import</span> asyncio<br>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass<br>
+<span class="kw">from</span> typing <span class="kw">import</span> Any<br>
+<br>
+<span class="dec">@dataclass</span><br>
+<span class="kw">class</span> <span class="cls">Event</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;type: str<br>
+&nbsp;&nbsp;&nbsp;&nbsp;data: Any<br>
+&nbsp;&nbsp;&nbsp;&nbsp;source: str = <span class="str">"unknown"</span><br>
+<br>
+<span class="kw">class</span> <span class="cls">EventBus</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">queue</span> = asyncio.Queue()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">handlers</span> = {}  <span class="cm"># {event_type: [handler_func]}</span><br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">on</span>(self, event_type: str):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">decorator</span>(func):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.handlers.<span class="fn">setdefault</span>(event_type, []).<span class="fn">append</span>(func)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> func<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> decorator<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">emit</span>(self, event_type: str, data: Any, source: str = <span class="str">"agent"</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> self.queue.<span class="fn">put</span>(Event(event_type, data, source))<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">run</span>(self):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">while</span> <span class="kw">True</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">event</span> = <span class="kw">await</span> self.queue.<span class="fn">get</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> handler <span class="kw">in</span> self.handlers.<span class="fn">get</span>(event.type, []):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> handler(event)<br>
+<br>
+<span class="cm"># Использование:</span><br>
+<span class="var">bus</span> = EventBus()<br>
+<br>
+<span class="dec">@bus.on</span>(<span class="str">"new_lead"</span>)<br>
+<span class="kw">async def</span> <span class="fn">handle_lead</span>(event):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;await crm.<span class="fn">save_lead</span>(event.data)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;await notifier.<span class="fn">send_alert</span>(event.data)<br>
+<br>
+<span class="cm"># В агенте-источнике:</span><br>
+<span class="kw">await</span> bus.<span class="fn">emit</span>(<span class="str">"new_lead"</span>, {<span class="str">"user"</span>: user_id, <span class="str">"text"</span>: msg.text}, source=<span class="str">"lead_detector"</span>)
+      </div>
+    </div>
+
+    <h2>Паттерн: Retry с exponential backoff</h2>
+    <p>Для надёжной работы с внешними API (Gemini, OpenAI) используйте retry с нарастающей задержкой.</p>
+
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · Retry decorator</span></div>
+      <div class="code-body">
+<span class="kw">import</span> asyncio, functools, random<br>
+<br>
+<span class="kw">def</span> <span class="fn">retry</span>(max_attempts=<span class="num">3</span>, base_delay=<span class="num">1.0</span>, max_delay=<span class="num">60.0</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">decorator</span>(func):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="dec">@functools.wraps</span>(func)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">wrapper</span>(*args, **kwargs):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> attempt <span class="kw">in</span> range(max_attempts):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">try</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return await</span> func(*args, **kwargs)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">except</span> Exception <span class="kw">as</span> e:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> attempt == max_attempts - <span class="num">1</span>: <span class="kw">raise</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">delay</span> = min(base_delay * (<span class="num">2</span> ** attempt) + random.<span class="fn">uniform</span>(<span class="num">0</span>, <span class="num">1</span>), max_delay)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">warning</span>(<span class="str">f"{func.__name__} failed (attempt {attempt+1}): {e}. Retry in {delay:.1f}s"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> asyncio.<span class="fn">sleep</span>(delay)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> wrapper<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> decorator<br>
+<br>
+<span class="cm"># Применение:</span><br>
+<span class="dec">@retry</span>(max_attempts=<span class="num">3</span>, base_delay=<span class="num">2.0</span>)<br>
+<span class="kw">async def</span> <span class="fn">call_gemini</span>(prompt: str) -> str:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> model.<span class="fn">generate_content</span>(prompt).text
+      </div>
+    </div>
+
+    <h2>Паттерн: Circuit Breaker</h2>
+    <p>Предотвращает каскадные сбои: если внешний API падает несколько раз подряд — агент временно перестаёт к нему обращаться.</p>
+
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · Circuit Breaker</span></div>
+      <div class="code-body">
+<span class="kw">from</span> enum <span class="kw">import</span> Enum<br>
+<span class="kw">import</span> time<br>
+<br>
+<span class="kw">class</span> <span class="cls">CircuitState</span>(Enum):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;CLOSED = <span class="str">"closed"</span>      <span class="cm"># всё нормально</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;OPEN = <span class="str">"open"</span>          <span class="cm"># сломан, не пускаем запросы</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;HALF_OPEN = <span class="str">"half_open"</span> <span class="cm"># пробуем восстановиться</span><br>
+<br>
+<span class="kw">class</span> <span class="cls">CircuitBreaker</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self, failure_threshold=<span class="num">5</span>, recovery_timeout=<span class="num">60</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">state</span> = CircuitState.CLOSED<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">failures</span> = <span class="num">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">threshold</span> = failure_threshold<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">last_failure</span> = <span class="num">0</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">timeout</span> = recovery_timeout<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">async def</span> <span class="fn">call</span>(self, func, *args, **kwargs):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> self.state == CircuitState.OPEN:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> time.<span class="fn">time</span>() - self.last_failure > self.timeout:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.state = CircuitState.HALF_OPEN<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">else</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">raise</span> RuntimeError(<span class="str">"Circuit open — API недоступен"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">try</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">result</span> = <span class="kw">await</span> func(*args, **kwargs)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.failures = <span class="num">0</span>; self.state = CircuitState.CLOSED<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> result<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">except</span> Exception:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.failures += <span class="num">1</span>; self.last_failure = time.<span class="fn">time</span>()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> self.failures >= self.threshold:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.state = CircuitState.OPEN<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">raise</span>
+      </div>
+    </div>
+
+    <h2>Паттерн: Idempotent Processing (идемпотентная обработка)</h2>
+    <p>Гарантия, что одно событие не обработается дважды даже при перезапуске агента.</p>
+
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · Processed Events Tracker</span></div>
+      <div class="code-body">
+<span class="kw">import</span> sqlite3<br>
+<br>
+<span class="kw">class</span> <span class="cls">IdempotencyGuard</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">__init__</span>(self, db_path=<span class="str">"processed.db"</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> sqlite3.<span class="fn">connect</span>(db_path) <span class="kw">as</span> c:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c.<span class="fn">execute</span>(<span class="str">"CREATE TABLE IF NOT EXISTS processed (event_id TEXT PRIMARY KEY, ts REAL)"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.<span class="var">path</span> = db_path<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">is_processed</span>(self, event_id: str) -> bool:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> sqlite3.<span class="fn">connect</span>(self.path) <span class="kw">as</span> c:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> bool(c.<span class="fn">execute</span>(<span class="str">"SELECT 1 FROM processed WHERE event_id=?"</span>, (event_id,)).<span class="fn">fetchone</span>())<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">mark_processed</span>(self, event_id: str):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">with</span> sqlite3.<span class="fn">connect</span>(self.path) <span class="kw">as</span> c:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;c.<span class="fn">execute</span>(<span class="str">"INSERT OR IGNORE INTO processed VALUES (?, ?)"</span>, (event_id, time.<span class="fn">time</span>()))<br>
+<br>
+<span class="var">guard</span> = IdempotencyGuard()<br>
+<br>
+<span class="dec">@app.on_message</span>(filters.channel)<br>
+<span class="kw">async def</span> <span class="fn">idempotent_handler</span>(client, message):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">event_id</span> = <span class="str">f"{message.chat.id}_{message.id}"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> guard.<span class="fn">is_processed</span>(event_id): <span class="kw">return</span>  <span class="cm"># уже обработали</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># ... обрабатываем ...</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;guard.<span class="fn">mark_processed</span>(event_id)
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     РАЗДЕЛ 5: ОТЛАДКА И TROUBLESHOOTING
+══════════════════════════════════════════════════════════════════ -->
+<div id="troubleshoot" class="section">
+  <div class="section-header">
+    <span class="section-eyebrow">Раздел 5</span>
+    <h2 class="section-title">Отладка и Troubleshooting</h2>
+    <p class="section-desc">Типичные ошибки и как их решить.</p>
+  </div>
+
+  <div class="prose">
+
+    <h2>Типичные ошибки и решения</h2>
+
+    <table class="ref-table">
+      <thead><tr><th>Ошибка</th><th>Причина</th><th>Решение</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>SessionPasswordNeeded</code></td>
+          <td>Включена двухфакторная аутентификация</td>
+          <td>Добавить password= параметр в Client() или ввести при авторизации</td>
+        </tr>
+        <tr>
+          <td><code>PhoneCodeInvalid</code></td>
+          <td>Неверный код из SMS</td>
+          <td>Повторить авторизацию, убедиться что код не просрочен (2 минуты)</td>
+        </tr>
+        <tr>
+          <td><code>FloodWait: N</code></td>
+          <td>Превышен лимит запросов</td>
+          <td>await asyncio.sleep(e.value + 1) — подождать N секунд</td>
+        </tr>
+        <tr>
+          <td><code>UserDeactivated</code></td>
+          <td>Аккаунт заблокирован Telegram</td>
+          <td>Обратиться в поддержку Telegram, снизить активность агента</td>
+        </tr>
+        <tr>
+          <td><code>ChatWriteForbidden</code></td>
+          <td>Нет прав на запись в чат</td>
+          <td>Проверить, что аккаунт участник/администратор чата</td>
+        </tr>
+        <tr>
+          <td><code>PeerIdInvalid</code></td>
+          <td>Неверный ID чата или пользователя</td>
+          <td>Убедиться что агент "видел" этот чат (подписан или был в диалоге)</td>
+        </tr>
+        <tr>
+          <td><code>AuthKeyUnregistered</code></td>
+          <td>Сессионный файл устарел или повреждён</td>
+          <td>Удалить .session файл и пройти авторизацию заново</td>
+        </tr>
+        <tr>
+          <td><code>ConnectionError</code></td>
+          <td>Проблемы с сетью или серверами Telegram</td>
+          <td>Pyrogram автоматически переподключается. Если нет — проверить интернет</td>
+        </tr>
+        <tr>
+          <td><code>MessageNotModified</code></td>
+          <td>edit_message_text — текст такой же как был</td>
+          <td>Добавить проверку: новый текст != старый перед редактированием</td>
+        </tr>
+        <tr>
+          <td>Агент не реагирует на сообщения</td>
+          <td>Фильтр слишком ограничивающий</td>
+          <td>Временно убрать все фильтры, добавлять по одному и проверять</td>
+        </tr>
+        <tr>
+          <td>Дублирование обработки событий</td>
+          <td>Несколько обработчиков совпадают по фильтрам</td>
+          <td>Добавить IdempotencyGuard или использовать group= параметр</td>
+        </tr>
+        <tr>
+          <td>Утечка памяти (RAM растёт)</td>
+          <td>conversations dict растёт неограниченно</td>
+          <td>Ограничить историю: if len(history) > 40: history = history[-40:]</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Отладочный режим — расширенное логирование</h2>
+
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · Debug logging</span></div>
+      <div class="code-body">
+<span class="kw">import</span> logging<br>
+<br>
+<span class="cm"># Полный debug лог Pyrogram — только для отладки!</span><br>
+logging.<span class="fn">getLogger</span>(<span class="str">"pyrogram"</span>).<span class="fn">setLevel</span>(logging.DEBUG)<br>
+<br>
+<span class="cm"># Или выборочно для конкретного модуля</span><br>
+logging.<span class="fn">getLogger</span>(<span class="str">"pyrogram.session"</span>).<span class="fn">setLevel</span>(logging.WARNING)<br>
+logging.<span class="fn">getLogger</span>(<span class="str">"pyrogram.connection"</span>).<span class="fn">setLevel</span>(logging.INFO)<br>
+<br>
+<span class="cm"># Вывод всех входящих событий для диагностики</span><br>
+<span class="dec">@app.on_raw_update</span>()<br>
+<span class="kw">async def</span> <span class="fn">debug_all_updates</span>(client, update, users, chats):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">debug</span>(<span class="str">f"RAW UPDATE: {type(update).__name__}"</span>)
+      </div>
+    </div>
+
+    <h2>Тест-режим: проверка агента без реальных действий</h2>
+
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Python · Dry Run Mode</span></div>
+      <div class="code-body">
+<span class="var">DRY_RUN</span> = os.<span class="fn">getenv</span>(<span class="str">"DRY_RUN"</span>, <span class="str">"false"</span>).<span class="fn">lower</span>() == <span class="str">"true"</span><br>
+<br>
+<span class="kw">async def</span> <span class="fn">safe_send</span>(client, chat_id, text):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> DRY_RUN:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;log.<span class="fn">info</span>(<span class="str">f"[DRY RUN] Would send to {chat_id}: {text[:100]}"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return await</span> client.<span class="fn">send_message</span>(chat_id, text)<br>
+<br>
+<span class="cm"># Запуск в тестовом режиме:</span><br>
+<span class="cm"># DRY_RUN=true python3 agent.py</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     РАЗДЕЛ 6: ЧЕКЛИСТ ЗАПУСКА
+══════════════════════════════════════════════════════════════════ -->
+<div id="checklist" class="section">
+  <div class="section-header">
+    <span class="section-eyebrow">Раздел 6</span>
+    <h2 class="section-title">Чеклисты запуска</h2>
+    <p class="section-desc">Используйте перед каждым запуском нового агента в продакшн.</p>
+  </div>
+
+  <div class="prose">
+
+    <div class="checklist">
+      <div class="checklist-header">✅ Чеклист: перед первым запуском агента</div>
+      <div class="checklist-body">
+        <div class="checklist-item"><div class="checklist-box"></div>api_id и api_hash хранятся в .env, не в коде</div>
+        <div class="checklist-item"><div class="checklist-box"></div>.env добавлен в .gitignore (проверить: git status не показывает .env)</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Сессионный файл (.session) добавлен в .gitignore</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Агент тестировался в DRY_RUN=true режиме</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Все обработчики имеют проверку на None для text и from_user</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Реализована обработка FloodWait ошибки</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Настроено логирование в файл (а не только в консоль)</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Добавлен heartbeat для мониторинга работоспособности</div>
+        <div class="checklist-item"><div class="checklist-box"></div>VIP/whitelist список настроен (если агент отвечает от вашего имени)</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Системный промпт проверен и не содержит личных данных/паролей</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Rate limiting реализован для всех send_message вызовов</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Агент запущен через systemd или supervisor (а не просто python3)</div>
+      </div>
+    </div>
+
+    <div class="checklist">
+      <div class="checklist-header">✅ Чеклист: ежемесячное обслуживание агента</div>
+      <div class="checklist-body">
+        <div class="checklist-item"><div class="checklist-box"></div>Проверить активные сессии в Telegram Settings → Devices</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Просмотреть логи за месяц: есть ли паттерны ошибок?</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Проверить размер базы данных: не растёт ли неограниченно?</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Убедиться что бэкапы создаются и не устарели</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Проверить расходы на API (Gemini, OpenAI): в пределах бюджета?</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Обновить Pyrogram: pip install -U pyrogram TgCrypto</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Ротация API ключей: обновить GEMINI_API_KEY если давно не менялся</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Ревью whitelist и blacklist: актуальны ли записи?</div>
+      </div>
+    </div>
+
+    <div class="checklist">
+      <div class="checklist-header">✅ Чеклист: запуск агента как коммерческого сервиса</div>
+      <div class="checklist-body">
+        <div class="checklist-item"><div class="checklist-box"></div>Определены SLA: аптайм, время реакции, что делать при сбое</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Настроен мониторинг извне (UptimeRobot или аналог)</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Есть алерты вам при остановке агента</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Документация для клиента: что делает агент, что не делает</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Договор или оферта с клиентом подписаны</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Порядок действий при блокировке аккаунта Telegram прописан</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Резервный аккаунт/сессия готова для быстрой замены</div>
+        <div class="checklist-item"><div class="checklist-box"></div>Клиент знает что агент — автоматизация личного аккаунта</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     РАЗДЕЛ 7: ГЛОССАРИЙ
+══════════════════════════════════════════════════════════════════ -->
+<div id="glossary" class="section">
+  <div class="section-header">
+    <span class="section-eyebrow">Раздел 7</span>
+    <h2 class="section-title">Глоссарий</h2>
+    <p class="section-desc">Ключевые термины и определения из книги.</p>
+  </div>
+
+  <div class="prose">
+
+    <div class="glossary-item">
+      <div class="glossary-term">MTProto API</div>
+      <div class="glossary-def">Двоичный протокол шифрования и передачи данных, по которому работают официальные клиенты Telegram. В отличие от Bot API — предоставляет полный доступ к платформе от имени обычного пользователя.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Bot API</div>
+      <div class="glossary-def">HTTP-интерфейс для создания ботов Telegram. Работает поверх MTProto через специальные серверы Telegram. Намеренно ограничен: бот не может читать переписку пользователей, видит только адресованные ему сообщения.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Userbot</div>
+      <div class="glossary-def">Клиент MTProto API, авторизованный под обычным пользовательским аккаунтом (не ботом). Действует от имени реального пользователя — видит все его сообщения, может вступать в группы, выглядит как живой человек.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">api_id / api_hash</div>
+      <div class="glossary-def">Пара идентификаторов, выдаваемых при регистрации приложения на my.telegram.org. Идентифицируют клиентское приложение (не пользователя). api_hash — секретный ключ, не подлежащий публикации.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Session file (.session)</div>
+      <div class="glossary-def">SQLite-база данных, содержащая криптографические ключи авторизованной сессии. Аналог cookies браузера, но более защищённый. Потеря файла требует повторной авторизации. Компрометация — немедленной смены сессии.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Pyrogram</div>
+      <div class="glossary-def">Python-библиотека для работы с MTProto API Telegram. Особенности: async/await архитектура на asyncio, декораторный синтаксис обработчиков, встроенная система фильтров.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Handler (обработчик)</div>
+      <div class="glossary-def">Async-функция, регистрируемая через декоратор @app.on_message() и вызываемая автоматически при наступлении соответствующего события. Основной строительный блок агента.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Filter (фильтр)</div>
+      <div class="glossary-def">Условие, определяющее для каких событий должен вызываться обработчик. Фильтры комбинируются операторами &amp; (И), | (ИЛИ), ~ (НЕ). Например: filters.private &amp; filters.incoming &amp; ~filters.me.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Update (обновление)</div>
+      <div class="glossary-def">Событие, приходящее от сервера Telegram клиенту через постоянное соединение. Включает: новые сообщения, редактирования, удаления, изменения статусов, добавления участников и т.д.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">FloodWait</div>
+      <div class="glossary-def">Ошибка Pyrogram, сигнализирующая о превышении лимита запросов к API Telegram. Содержит значение (.value) — количество секунд, которые нужно подождать перед следующим запросом.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">LLM (Large Language Model)</div>
+      <div class="glossary-def">Большая языковая модель — нейросеть, обученная на огромных объёмах текста. В контексте агентов: мозг агента, принимающий решения на основе естественного языка. Примеры: Gemini, Claude, GPT-4.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">RAG (Retrieval-Augmented Generation)</div>
+      <div class="glossary-def">Техника улучшения ответов LLM: перед генерацией из базы знаний извлекаются релевантные фрагменты и добавляются в контекст запроса. Позволяет агенту "помнить" информацию, превышающую размер контекстного окна.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Embedding (эмбеддинг)</div>
+      <div class="glossary-def">Числовое векторное представление текста, кодирующее его семантический смысл. Похожие по смыслу тексты имеют близкие векторы. Используется для семантического поиска в RAG-архитектурах.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">ChromaDB</div>
+      <div class="glossary-def">Векторная база данных для хранения эмбеддингов и семантического поиска. Позволяет находить тексты "близкие по смыслу" к запросу. Используется для долговременной памяти агентов.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">APScheduler</div>
+      <div class="glossary-def">Python-библиотека для планирования задач. Поддерживает cron-расписания (каждый день в 9:00), интервальные задачи (каждые 30 минут) и одноразовые отложенные задачи.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Autonomous Agent (автономный агент)</div>
+      <div class="glossary-def">Программный агент, способный принимать решения и выполнять действия без постоянного участия человека. Воспринимает среду (сообщения), обрабатывает информацию (правила + ИИ), действует (отправляет сообщения, сохраняет данные).</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Digital Sovereignty (цифровой суверенитет)</div>
+      <div class="glossary-def">Концепция контроля над собственными цифровыми инструментами и данными. В контексте книги: использование открытых API (MTProto) для создания персональных агентов, которые работают в интересах их создателя, а не корпораций.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Few-shot Learning</div>
+      <div class="glossary-def">Техника обучения LLM на конкретном стиле/поведении через примеры прямо в промпте. Для цифрового двойника: добавление 50+ пар "входящее сообщение → ваш ответ" в системный промпт.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">FSM (Finite State Machine)</div>
+      <div class="glossary-def">Конечный автомат — модель вычислений с конечным числом состояний. Используется для реализации диалоговых сценариев агента (паттерн "Цепочка"), где каждый шаг диалога — отдельное состояние.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Whisper</div>
+      <div class="glossary-def">Модель распознавания речи от OpenAI. Поддерживает 99 языков включая русский. Используется для транскрибации голосовых сообщений в текст (рецепт 06, идея 07).</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Saved Messages (Избранное)</div>
+      <div class="glossary-def">Специальный чат Telegram, принадлежащий самому пользователю. В Pyrogram доступен как chat_id = "me". Удобный интерфейс для передачи команд агенту и получения уведомлений.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Rate Limit</div>
+      <div class="glossary-def">Ограничение частоты запросов к API. Telegram: 30 сообщений/секунду общий, 20 сообщений/минуту одному пользователю. Превышение → FloodWait ошибка. Агент должен уважать эти лимиты.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">Termux</div>
+      <div class="glossary-def">Терминальный эмулятор для Android, предоставляющий полноценную Linux-среду без root. Позволяет запускать Python, устанавливать пакеты и работать с Pyrogram прямо на телефоне.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">systemd</div>
+      <div class="glossary-def">Система инициализации Linux, управляющая сервисами. Позволяет запускать агента как системный сервис с автозапуском при перезагрузке и автоперезапуском при сбоях.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">tmux</div>
+      <div class="glossary-def">Мультиплексор терминала — позволяет запускать программы в фоновых сессиях, которые продолжают работать после отключения SSH. Простой способ держать агента запущенным без systemd.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">ERR (Engagement Rate by Reach)</div>
+      <div class="glossary-def">Метрика вовлечённости: (реакции + комментарии) / просмотры × 100%. Показывает насколько активно аудитория реагирует на контент относительно охвата. Хороший ERR для Telegram канала: 2–5%+.</div>
+    </div>
+
+    <div class="glossary-item">
+      <div class="glossary-term">OSINT</div>
+      <div class="glossary-def">Open Source Intelligence — разведка на основе открытых источников. Telegram — один из богатейших OSINT-источников в русскоязычном интернете: публичные каналы, группы, открытые данные.</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     РАЗДЕЛ 8: КОНФИГУРАЦИОННЫЕ ШАБЛОНЫ
+══════════════════════════════════════════════════════════════════ -->
+<div id="configs" class="section">
+  <div class="section-header">
+    <span class="section-eyebrow">Раздел 8</span>
+    <h2 class="section-title">Конфигурационные шаблоны</h2>
+    <p class="section-desc">Готовые файлы конфигурации для типичных сценариев.</p>
+  </div>
+
+  <div class="prose">
+
+    <h2>.env шаблон — базовый агент</h2>
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">.env</span></div>
+      <div class="code-body">
+<span class="cm"># Telegram MTProto</span><br>
+TG_API_ID=37035907<br>
+TG_API_HASH=ваш_api_hash_здесь<br>
+<br>
+<span class="cm"># ИИ-модели</span><br>
+GEMINI_API_KEY=AIza...<br>
+OPENAI_API_KEY=sk-...       <span class="cm"># для Whisper транскрипции</span><br>
+<br>
+<span class="cm"># Настройки агента</span><br>
+OWNER_ID=379279272           <span class="cm"># ваш Telegram user_id</span><br>
+AGENT_INBOX_ID=-1009876543210 <span class="cm"># ID вашего приватного канала</span><br>
+BUSY_MODE=false              <span class="cm"># true = включить автоответчик</span><br>
+TIMEZONE=Europe/Moscow<br>
+<br>
+<span class="cm"># Режим отладки</span><br>
+DRY_RUN=false<br>
+LOG_LEVEL=INFO
+      </div>
+    </div>
+
+    <h2>.gitignore для проекта агента</h2>
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">.gitignore</span></div>
+      <div class="code-body">
+<span class="cm"># Секреты и сессии — НИКОГДА не коммитить</span><br>
+.env<br>
+.env.*<br>
+*.session<br>
+*.session-journal<br>
+<br>
+<span class="cm"># Базы данных с данными</span><br>
+*.db<br>
+*.db-shm<br>
+*.db-wal<br>
+<br>
+<span class="cm"># Векторные базы</span><br>
+memory_db/<br>
+knowledge/<br>
+chroma_db/<br>
+<br>
+<span class="cm"># Логи</span><br>
+*.log<br>
+*.jsonl<br>
+logs/<br>
+<br>
+<span class="cm"># Python</span><br>
+__pycache__/<br>
+*.pyc<br>
+.venv/<br>
+venv/<br>
+*.egg-info/<br>
+dist/<br>
+<br>
+<span class="cm"># Временные файлы</span><br>
+*.tmp<br>
+tmp/<br>
+media/<br>
+downloads/
+      </div>
+    </div>
+
+    <h2>requirements.txt — полный стек</h2>
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">requirements.txt</span></div>
+      <div class="code-body">
+<span class="cm"># Telegram MTProto</span><br>
+pyrogram==2.0.106<br>
+TgCrypto==1.2.6<br>
+<br>
+<span class="cm"># ИИ-модели</span><br>
+google-generativeai&gt;=0.7.0<br>
+openai&gt;=1.0.0<br>
+anthropic&gt;=0.25.0      <span class="cm"># для Claude API</span><br>
+<br>
+<span class="cm"># Базы данных и хранилища</span><br>
+chromadb&gt;=0.4.0<br>
+sentence-transformers&gt;=2.5.0<br>
+redis&gt;=5.0.0           <span class="cm"># если нужен Redis</span><br>
+<br>
+<span class="cm"># Планировщик и утилиты</span><br>
+apscheduler&gt;=3.10.0<br>
+python-dotenv&gt;=1.0.0<br>
+httpx&gt;=0.27.0<br>
+<br>
+<span class="cm"># Веб-сервер для webhook (опционально)</span><br>
+fastapi&gt;=0.111.0<br>
+uvicorn&gt;=0.29.0<br>
+<br>
+<span class="cm"># PDF (опционально)</span><br>
+reportlab&gt;=4.0.0
+      </div>
+    </div>
+
+    <h2>Полный шаблон systemd unit</h2>
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">/etc/systemd/system/tg-agent.service</span></div>
+      <div class="code-body">
+[Unit]<br>
+Description=Telegram Agent (MTProto userbot)<br>
+Documentation=https://github.com/yourrepo<br>
+After=network-online.target<br>
+Wants=network-online.target<br>
+<br>
+[Service]<br>
+Type=simple<br>
+User=ubuntu<br>
+Group=ubuntu<br>
+WorkingDirectory=/opt/tg-agent<br>
+EnvironmentFile=/opt/tg-agent/.env<br>
+ExecStart=/opt/tg-agent/venv/bin/python3 agent.py<br>
+<br>
+<span class="cm"># Автоперезапуск при сбое</span><br>
+Restart=always<br>
+RestartSec=10<br>
+StartLimitInterval=60<br>
+StartLimitBurst=5<br>
+<br>
+<span class="cm"># Ограничения ресурсов</span><br>
+MemoryLimit=512M<br>
+CPUQuota=50%<br>
+<br>
+<span class="cm"># Логирование</span><br>
+StandardOutput=journal<br>
+StandardError=journal<br>
+SyslogIdentifier=tg-agent<br>
+<br>
+[Install]<br>
+WantedBy=multi-user.target
+      </div>
+    </div>
+
+    <h2>Makefile для управления агентом</h2>
+    <div class="code-block">
+      <div class="code-bar"><div class="cd r"></div><div class="cd y"></div><div class="cd g"></div><span class="code-lang">Makefile</span></div>
+      <div class="code-body">
+.PHONY: start stop restart status logs deploy<br>
+<br>
+start:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sudo systemctl start tg-agent<br>
+<br>
+stop:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sudo systemctl stop tg-agent<br>
+<br>
+restart:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sudo systemctl restart tg-agent<br>
+<br>
+status:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sudo systemctl status tg-agent<br>
+<br>
+logs:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sudo journalctl -u tg-agent -f --lines=100<br>
+<br>
+deploy:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;git pull origin main<br>
+&nbsp;&nbsp;&nbsp;&nbsp;source venv/bin/activate &amp;&amp; pip install -r requirements.txt -q<br>
+&nbsp;&nbsp;&nbsp;&nbsp;sudo systemctl restart tg-agent<br>
+&nbsp;&nbsp;&nbsp;&nbsp;@echo "✅ Deployed and restarted"<br>
+<br>
+test:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;DRY_RUN=true python3 agent.py
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FINAL -->
+<div style="text-align:center;padding:40px 0;">
+  <p style="font-size:14px;color:var(--muted);line-height:1.8;">
+    Telegram Agent · Справочник и практика<br>
+    Приложение к книге <a href="book.html" style="color:var(--blue);">TELEGRAM AGENT: Цифровой Суверенитет</a><br>
+    2026 · Создано при помощи Claude AI
+  </p>
+  <div style="margin-top:24px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+    <a href="book.html" style="color:var(--blue);text-decoration:none;font-size:13px;">← Книга</a>
+    <a href="report.html" style="color:var(--blue);text-decoration:none;font-size:13px;">50 идей</a>
+    <a href="index.html" style="color:var(--blue);text-decoration:none;font-size:13px;">Главная →</a>
+  </div>
+</div>
+
+</div><!-- /content-wrap -->
+
+<div class="page-footer">
+  <p>TELEGRAM AGENT · Справочник · 2026</p>
+</div>
+
+</body>
+</html>

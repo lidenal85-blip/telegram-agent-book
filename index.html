@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TELEGRAM AGENT — Цифровой Суверенитет через MTProto API</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --blue: #2AABEE;
+    --dark-blue: #0B3D91;
+    --gold: #F4C430;
+    --dark: #0A0A0F;
+    --darker: #050508;
+    --card: #12121A;
+    --border: #1E1E2E;
+    --text: #E8E8F0;
+    --muted: #8888AA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--darker);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ─────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(ellipse at 50% 0%, rgba(42,171,238,0.15) 0%, transparent 70%),
+                radial-gradient(ellipse at 0% 100%, rgba(244,196,48,0.08) 0%, transparent 60%),
+                var(--darker);
+    overflow: hidden;
+    padding: 40px 20px;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(42,171,238,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42,171,238,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    text-align: center;
+    max-width: 900px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .book-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(42,171,238,0.1);
+    border: 1px solid rgba(42,171,238,0.3);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 40px;
+    font-weight: 600;
+  }
+
+  .book-cover {
+    width: 280px;
+    height: 380px;
+    margin: 0 auto 50px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotateY(-5deg); }
+    50% { transform: translateY(-20px) rotateY(5deg); }
+  }
+
+  .cover-front {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px 12px 12px 4px;
+    background: linear-gradient(135deg, #0B1929 0%, #0D2137 50%, #0A1520 100%);
+    border: 1px solid rgba(42,171,238,0.4);
+    box-shadow:
+      0 0 0 1px rgba(42,171,238,0.1),
+      20px 20px 60px rgba(0,0,0,0.8),
+      0 0 100px rgba(42,171,238,0.15),
+      inset 0 0 60px rgba(42,171,238,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover-front::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(transparent 270deg, rgba(42,171,238,0.1) 360deg);
+    animation: spin 8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .cover-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 0 20px rgba(42,171,238,0.6));
+  }
+
+  .cover-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: white;
+    text-align: center;
+    line-height: 1.2;
+    position: relative;
+    z-index: 1;
+    letter-spacing: -0.5px;
+  }
+
+  .cover-subtitle {
+    font-size: 11px;
+    color: var(--blue);
+    text-align: center;
+    margin-top: 10px;
+    position: relative;
+    z-index: 1;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .cover-line {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    margin: 15px auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-version {
+    font-size: 10px;
+    color: var(--muted);
+    position: relative;
+    z-index: 1;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 6vw, 72px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--blue) 50%, #ffffff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-desc {
+    font-size: 20px;
+    color: var(--muted);
+    max-width: 600px;
+    margin: 0 auto 50px;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 50px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--blue);
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--blue);
+    color: #000;
+    padding: 16px 36px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.3s;
+    box-shadow: 0 0 40px rgba(42,171,238,0.4);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 60px rgba(42,171,238,0.6);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--text);
+    padding: 16px 36px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  /* ─── SECTIONS ──────────────────────────────────── */
+  section {
+    padding: 100px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--blue);
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .section-title {
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .section-desc {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 600px;
+    line-height: 1.6;
+    margin-bottom: 60px;
+  }
+
+  /* ─── FEATURES GRID ─────────────────────────────── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--blue), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .feature-card:hover {
+    border-color: rgba(42,171,238,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .feature-card:hover::before { opacity: 1; }
+
+  .feature-icon {
+    font-size: 40px;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .feature-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: white;
+  }
+
+  .feature-desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ─── IDEAS PREVIEW ─────────────────────────────── */
+  .ideas-preview {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 60px;
+    margin-top: 60px;
+  }
+
+  .ideas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 40px;
+  }
+
+  .idea-pill {
+    background: rgba(42,171,238,0.05);
+    border: 1px solid rgba(42,171,238,0.15);
+    border-radius: 100px;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .idea-pill:hover {
+    background: rgba(42,171,238,0.15);
+    border-color: rgba(42,171,238,0.4);
+  }
+
+  .idea-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--blue);
+    font-weight: 700;
+    min-width: 24px;
+  }
+
+  /* ─── TOC ───────────────────────────────────────── */
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .toc-part {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    transition: border-color 0.3s;
+  }
+
+  .toc-part:hover { border-color: rgba(42,171,238,0.3); }
+
+  .toc-part-num {
+    font-size: 11px;
+    color: var(--blue);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .toc-part-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: white;
+  }
+
+  .toc-chapters {
+    list-style: none;
+  }
+
+  .toc-chapters li {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc-chapters li::before {
+    content: '›';
+    color: var(--blue);
+  }
+
+  /* ─── QUOTE ─────────────────────────────────────── */
+  .quote-section {
+    text-align: center;
+    padding: 100px 40px;
+    background: radial-gradient(ellipse at 50% 50%, rgba(42,171,238,0.08) 0%, transparent 70%);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    margin: 60px 0;
+  }
+
+  .quote-text {
+    font-size: clamp(24px, 3vw, 40px);
+    font-weight: 300;
+    line-height: 1.4;
+    max-width: 800px;
+    margin: 0 auto 24px;
+    font-style: italic;
+    color: var(--text);
+  }
+
+  .quote-author {
+    font-size: 14px;
+    color: var(--blue);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ─── CODE PREVIEW ──────────────────────────────── */
+  .code-block {
+    background: #0D1117;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    line-height: 1.8;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-block::before {
+    content: 'Python';
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 1px;
+  }
+
+  .kw { color: #FF7B72; }
+  .fn { color: #79C0FF; }
+  .str { color: #A5D6FF; }
+  .cm { color: #8B949E; }
+  .dec { color: #D2A8FF; }
+  .num { color: #F8C471; }
+
+  /* ─── FOOTER ────────────────────────────────────── */
+  footer {
+    text-align: center;
+    padding: 60px 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  footer a { color: var(--blue); text-decoration: none; }
+
+  /* ─── DIVIDER ───────────────────────────────────── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 20px;
+  }
+
+  /* ─── TERMINAL EFFECT ───────────────────────────── */
+  .terminal {
+    background: #0A0A0A;
+    border: 1px solid #333;
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 40px 0;
+  }
+
+  .terminal-bar {
+    background: #1A1A1A;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid #333;
+  }
+
+  .terminal-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+
+  .terminal-dot.red { background: #FF5F57; }
+  .terminal-dot.yellow { background: #FEBC2E; }
+  .terminal-dot.green { background: #28C840; }
+
+  .terminal-title {
+    font-size: 12px;
+    color: #666;
+    margin-left: auto;
+    margin-right: auto;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .terminal-body {
+    padding: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .t-prompt { color: var(--blue); }
+  .t-cmd { color: #E8E8E8; }
+  .t-output { color: #4CAF50; }
+  .t-comment { color: #666; }
+
+  @media (max-width: 768px) {
+    .hero-stats { gap: 20px; }
+    .ideas-preview { padding: 30px 20px; }
+    .hero-cta { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="book-badge">
+      <span>📡</span>
+      <span>Монументальный труд · 2026</span>
+    </div>
+
+    <div class="book-cover">
+      <div class="cover-front">
+        <div class="cover-icon">🤖</div>
+        <div class="cover-title">TELEGRAM<br>AGENT</div>
+        <div class="cover-line"></div>
+        <div class="cover-subtitle">Цифровой Суверенитет</div>
+        <div class="cover-subtitle">через MTProto API</div>
+        <div class="cover-line"></div>
+        <div class="cover-version">v1.0.0 · 2026</div>
+      </div>
+    </div>
+
+    <h1>TELEGRAM AGENT</h1>
+    <p class="hero-desc">
+      Полное руководство по созданию цифровых агентов,
+      автономных систем и суперсил одного человека
+      через персональный MTProto API доступ к Telegram
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">50</span>
+        <span class="stat-label">Идей и стратегий</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">21</span>
+        <span class="stat-label">Глав</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">200K</span>
+        <span class="stat-label">Слов</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Возможностей</span>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <a href="book.html" class="btn-primary">📖 Читать книгу</a>
+      <a href="report.html" class="btn-secondary">⚡ 50 идей сейчас</a>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══ ABOUT ═══════════════════════════════════════════════════════ -->
+<section>
+  <span class="section-label">О книге</span>
+  <h2 class="section-title">Что произошло,<br>когда вы получили API</h2>
+  <p class="section-desc">
+    Большинство людей используют Telegram как мессенджер.
+    Вы получили нечто большее — прямой доступ к платформе
+    через MTProto Protocol. Это меняет всё.
+  </p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🔑</span>
+      <div class="feature-title">Персональный API — это не Bot API</div>
+      <p class="feature-desc">
+        Bot API позволяет создавать ботов. MTProto API позволяет
+        действовать как живой пользователь — читать любые сообщения,
+        вступать в группы, управлять каналами, скачивать медиа.
+        Принципиально иной уровень доступа.
+      </p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🤖</span>
+      <div class="feature-title">Агент, который работает за вас</div>
+      <p class="feature-desc">
+        Представьте цифрового помощника, который мониторит сотни
+        каналов, отвечает на сообщения, собирает данные, совершает
+        сделки — 24/7, пока вы занимаетесь другими делами.
+        Это и есть Telegram Agent.
+      </p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">⚡</span>
+      <div class="feature-title">Суперсила одного человека</div>
+      <p class="feature-desc">
+        Один разработчик с правильно настроенными агентами
+        равен команде из 10 человек. Это не преувеличение.
+        Это математика автоматизации: агент не спит,
+        не устаёт, не ошибается по невнимательности.
+      </p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📊</span>
+      <div class="feature-title">Информационное превосходство</div>
+      <p class="feature-desc">
+        Telegram — крупнейшая открытая база данных о трендах,
+        рынках, мнениях. Тот, кто автоматизировал её анализ,
+        видит паттерны раньше других и принимает решения быстрее.
+      </p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💰</span>
+      <div class="feature-title">Прямая монетизация</div>
+      <p class="feature-desc">
+        От лидогенерации до SaaS-продуктов: агенты на MTProto API
+        создают реальный денежный поток. Книга содержит конкретные
+        кейсы с расчётами ROI и пошаговыми планами запуска.
+      </p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🏗️</span>
+      <div class="feature-title">Архитектура от простого к сложному</div>
+      <p class="feature-desc">
+        Начинаем с 20-строчного агента и заканчиваем
+        многоагентными системами с памятью, ИИ-интеграцией
+        и автономным принятием решений. Каждый шаг —
+        рабочий код и объяснение.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ TERMINAL ════════════════════════════════════════════════════ -->
+<section>
+  <span class="section-label">Быстрый старт</span>
+  <h2 class="section-title">Ваш первый агент<br>за 5 минут</h2>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dot red"></div>
+      <div class="terminal-dot yellow"></div>
+      <div class="terminal-dot green"></div>
+      <div class="terminal-title">termux · tg_agent</div>
+    </div>
+    <div class="terminal-body">
+      <div><span class="t-prompt">$</span> <span class="t-cmd">pip install pyrogram</span></div>
+      <div><span class="t-output">✓ Successfully installed pyrogram-2.0.106</span></div>
+      <div>&nbsp;</div>
+      <div><span class="t-prompt">$</span> <span class="t-cmd">python3 agent.py</span></div>
+      <div><span class="t-output">[INFO] Агент запущен. Слушаю сообщения...</span></div>
+      <div><span class="t-output">[EVENT] Получено: "привет" от @user123</span></div>
+      <div><span class="t-output">[ACTION] Отправлен автоответ с ИИ-анализом</span></div>
+      <div><span class="t-output">[MONITOR] Канал @crypto_signals: +3 новых сигнала</span></div>
+      <div><span class="t-output">[MEMORY] Сохранено в БД: 47 записей</span></div>
+      <div><span class="t-comment"># Агент работает. Вы свободны.</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ IDEAS PREVIEW ════════════════════════════════════════════════ -->
+<section>
+  <span class="section-label">Арсенал</span>
+  <h2 class="section-title">50 идей того,<br>что вы можете сделать</h2>
+  <p class="section-desc">
+    От простой автоматизации до полноценных бизнес-систем.
+    Каждая идея — с планом реализации, шаблоном кода и оценкой времени.
+  </p>
+
+  <div class="ideas-preview">
+    <div class="ideas-grid">
+      <div class="idea-pill"><span class="idea-num">01</span> Умный автоответчик</div>
+      <div class="idea-pill"><span class="idea-num">02</span> Личный дневник</div>
+      <div class="idea-pill"><span class="idea-num">03</span> Менеджер задач</div>
+      <div class="idea-pill"><span class="idea-num">04</span> Архив знаний</div>
+      <div class="idea-pill"><span class="idea-num">05</span> Фильтр уведомлений</div>
+      <div class="idea-pill"><span class="idea-num">06</span> Планировщик</div>
+      <div class="idea-pill"><span class="idea-num">07</span> Голосовой помощник</div>
+      <div class="idea-pill"><span class="idea-num">08</span> Агрегатор новостей</div>
+      <div class="idea-pill"><span class="idea-num">09</span> Контекстные напоминания</div>
+      <div class="idea-pill"><span class="idea-num">10</span> Цифровой секретарь</div>
+      <div class="idea-pill"><span class="idea-num">11</span> Мониторинг конкурентов</div>
+      <div class="idea-pill"><span class="idea-num">12</span> Агрегатор цен</div>
+      <div class="idea-pill"><span class="idea-num">13</span> Детектор трендов</div>
+      <div class="idea-pill"><span class="idea-num">14</span> Скрапер участников</div>
+      <div class="idea-pill"><span class="idea-num">15</span> Аналитика канала</div>
+      <div class="idea-pill"><span class="idea-num">16</span> Мониторинг бренда</div>
+      <div class="idea-pill"><span class="idea-num">17</span> Разведка рынка</div>
+      <div class="idea-pill"><span class="idea-num">18</span> Трекер крипто</div>
+      <div class="idea-pill"><span class="idea-num">19</span> Анализ настроений</div>
+      <div class="idea-pill"><span class="idea-num">20</span> Дашборд метрик</div>
+      <div class="idea-pill"><span class="idea-num">21</span> Лидогенерация</div>
+      <div class="idea-pill"><span class="idea-num">22</span> CRM в Telegram</div>
+      <div class="idea-pill"><span class="idea-num">23</span> Холодные продажи</div>
+      <div class="idea-pill"><span class="idea-num">24</span> Онбординг клиентов</div>
+      <div class="idea-pill"><span class="idea-num">25</span> Доставка курсов</div>
+      <div class="idea-pill"><span class="idea-num">26</span> Авто-инвойсинг</div>
+      <div class="idea-pill"><span class="idea-num">27</span> Поиск заказов</div>
+      <div class="idea-pill"><span class="idea-num">28</span> Парсер вакансий</div>
+      <div class="idea-pill"><span class="idea-num">29</span> Система подписки</div>
+      <div class="idea-pill"><span class="idea-num">30</span> Арбитраж трафика</div>
+      <div class="idea-pill"><span class="idea-num">31</span> Агент-ресепшионист</div>
+      <div class="idea-pill"><span class="idea-num">32</span> Модератор группы</div>
+      <div class="idea-pill"><span class="idea-num">33</span> Мульти-аккаунт</div>
+      <div class="idea-pill"><span class="idea-num">34</span> Автопостинг</div>
+      <div class="idea-pill"><span class="idea-num">35</span> A/B тестирование</div>
+      <div class="idea-pill"><span class="idea-num">36</span> Детектор вирусного</div>
+      <div class="idea-pill"><span class="idea-num">37</span> Агент вовлечения</div>
+      <div class="idea-pill"><span class="idea-num">38</span> Поиск партнёров</div>
+      <div class="idea-pill"><span class="idea-num">39</span> Сбор обратной связи</div>
+      <div class="idea-pill"><span class="idea-num">40</span> Обработка форм</div>
+      <div class="idea-pill"><span class="idea-num">41</span> AI-агент с памятью</div>
+      <div class="idea-pill"><span class="idea-num">42</span> Telegram как БД</div>
+      <div class="idea-pill"><span class="idea-num">43</span> Webhook мост</div>
+      <div class="idea-pill"><span class="idea-num">44</span> Мультиагентная сеть</div>
+      <div class="idea-pill"><span class="idea-num">45</span> Языковое обучение</div>
+      <div class="idea-pill"><span class="idea-num">46</span> Детектор мошенников</div>
+      <div class="idea-pill"><span class="idea-num">47</span> Мониторинг сервера</div>
+      <div class="idea-pill"><span class="idea-num">48</span> Управление инфрой</div>
+      <div class="idea-pill"><span class="idea-num">49</span> Торговый агент</div>
+      <div class="idea-pill"><span class="idea-num">50</span> Цифровой двойник</div>
+    </div>
+    <br>
+    <div style="text-align:center;margin-top:30px">
+      <a href="report.html" class="btn-primary">Читать все 50 идей →</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ TOC ══════════════════════════════════════════════════════════ -->
+<section>
+  <span class="section-label">Содержание</span>
+  <h2 class="section-title">6 частей.<br>21 глава. 200,000 слов.</h2>
+  <p class="section-desc">Структурированный путь от первого запуска до автономной системы.</p>
+
+  <div class="toc-grid">
+    <div class="toc-part">
+      <span class="toc-part-num">ЧАСТЬ I</span>
+      <div class="toc-part-title">Пробуждение</div>
+      <ul class="toc-chapters">
+        <li>Момент, когда всё изменилось</li>
+        <li>Анатомия вашего доступа</li>
+        <li>Первый контакт</li>
+      </ul>
+    </div>
+    <div class="toc-part">
+      <span class="toc-part-num">ЧАСТЬ II</span>
+      <div class="toc-part-title">Арсенал: 50 Идей</div>
+      <ul class="toc-chapters">
+        <li>Личный ИИ-ассистент (1–10)</li>
+        <li>Информация и аналитика (11–20)</li>
+        <li>Бизнес и монетизация (21–30)</li>
+        <li>Агенты и роботы (31–40)</li>
+        <li>Суперсилы (41–50)</li>
+      </ul>
+    </div>
+    <div class="toc-part">
+      <span class="toc-part-num">ЧАСТЬ III</span>
+      <div class="toc-part-title">Архитектура Агентов</div>
+      <ul class="toc-chapters">
+        <li>Философия цифрового агента</li>
+        <li>Компоненты системы</li>
+        <li>Паттерны агентов</li>
+        <li>ИИ-интеграция</li>
+      </ul>
+    </div>
+    <div class="toc-part">
+      <span class="toc-part-num">ЧАСТЬ IV</span>
+      <div class="toc-part-title">Стратегия</div>
+      <ul class="toc-chapters">
+        <li>Мышление агентами</li>
+        <li>Информационное превосходство</li>
+        <li>Монетизация агентов</li>
+        <li>Этика и безопасность</li>
+      </ul>
+    </div>
+    <div class="toc-part">
+      <span class="toc-part-num">ЧАСТЬ V</span>
+      <div class="toc-part-title">Реализация</div>
+      <ul class="toc-chapters">
+        <li>Среда разработки</li>
+        <li>Шаблоны и паттерны кода</li>
+        <li>30-дневный план запуска</li>
+        <li>Деплой и мониторинг</li>
+      </ul>
+    </div>
+    <div class="toc-part">
+      <span class="toc-part-num">ЧАСТЬ VI</span>
+      <div class="toc-part-title">Будущее</div>
+      <ul class="toc-chapters">
+        <li>Горизонты 2030</li>
+        <li>Ваш цифровой двойник</li>
+        <li>Манифест суверенитета</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QUOTE ════════════════════════════════════════════════════════ -->
+<div class="quote-section">
+  <p class="quote-text">
+    "Не тот силён, кто работает больше всех.
+    Силён тот, кто настроил правильных агентов —
+    и они работают вместо него."
+  </p>
+  <div class="quote-author">— Философия Telegram Agent</div>
+</div>
+
+<!-- ═══ CODE PREVIEW ═════════════════════════════════════════════════ -->
+<section>
+  <span class="section-label">Взгляд изнутри</span>
+  <h2 class="section-title">Каждая идея —<br>с рабочим кодом</h2>
+  <p class="section-desc">
+    Никакой воды. Каждая глава содержит готовые шаблоны,
+    которые можно запустить прямо сейчас.
+  </p>
+
+  <div class="code-block">
+    <span class="cm"># Шаблон Агента #41: AI-агент с долговременной памятью</span><br>
+    <span class="kw">from</span> pyrogram <span class="kw">import</span> Client, filters<br>
+    <span class="kw">from</span> google.generativeai <span class="kw">import</span> GenerativeModel<br>
+    <span class="kw">import</span> sqlite3, json<br>
+    <br>
+    <span class="dec">@app.on_message</span>(filters.private &amp; filters.incoming)<br>
+    <span class="kw">async def</span> <span class="fn">ai_agent</span>(client, message):<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Загружаем историю диалога из памяти</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;history = db.<span class="fn">get_history</span>(message.from_user.id)<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Генерируем ответ с контекстом</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;response = <span class="kw">await</span> gemini.<span class="fn">generate</span>(<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;prompt=message.text,<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;context=history,<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;persona=<span class="str">"Персональный ассистент Дениса"</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;)<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># Запоминаем и отвечаем</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;db.<span class="fn">save</span>(message.from_user.id, message.text, response)<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">await</span> message.<span class="fn">reply</span>(response)
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═════════════════════════════════════════════════════ -->
+<section style="text-align:center;padding:100px 20px;">
+  <span class="section-label">Начать</span>
+  <h2 class="section-title" style="margin:0 auto 24px;">Ваши агенты<br>ждут команды</h2>
+  <p class="section-desc" style="margin:0 auto 50px;">
+    200,000 слов. 50 идей. 21 глава. Всё для того,
+    чтобы вы начали строить свою экосистему цифровых агентов сегодня.
+  </p>
+  <div class="hero-cta">
+    <a href="book.html" class="btn-primary">📖 Читать книгу полностью</a>
+    <a href="report.html" class="btn-secondary">⚡ Отчёт: 50 идей</a>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════ -->
+<footer>
+  <p>TELEGRAM AGENT · Цифровой Суверенитет через MTProto API · 2026</p>
+  <p style="margin-top:8px;">Создано при помощи <a href="#">Claude AI</a> · Для Дениса Литвинова</p>
+</footer>
+
+</body>
+</html>
