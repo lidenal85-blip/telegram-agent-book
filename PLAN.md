@@ -203,7 +203,11 @@
 - [x] ANCHOR.md
 - [x] SUMMARY.md
 - [x] PLAN.md
-- [ ] index.html — лендинг
-- [ ] report.html — 50 идей
-- [ ] book.html — основная книга
-- [ ] git init + push
+- [x] index.html — лендинг (34KB, лендинг с превью 50 идей)
+- [x] report.html — 50 идей (204KB, 3510 строк, все 50 идей с кодом)
+- [x] report-part1.html — идеи 1–25 (отдельная страница)
+- [x] report-part2.html — идеи 26–50 (отдельная страница)
+- [x] book.html — основная книга (203KB, 21 глава, 6 частей)
+- [x] book-appendix.html — справочник (140KB, Pyrogram API ref, 30+ рецептов, 15 упражнений, глоссарий)
+- [x] .gitignore — настроен
+- [x] git init + первый коммит (941c7eb)
